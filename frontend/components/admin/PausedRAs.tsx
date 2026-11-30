@@ -12,7 +12,8 @@ import { usd, type PausedRA } from "@/lib/api/ra";
  */
 
 function day(iso: string | null): string {
-  return iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "never";
+  // Sign-ins were not recorded before 30 Nov 2026, so a missing date does not mean "never".
+  return iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "not recorded";
 }
 
 /** Deactivated RAs (PI, 25 Nov 2026), in red: they cannot sign in and are told to contact the PI. */

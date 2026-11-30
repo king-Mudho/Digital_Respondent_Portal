@@ -52,3 +52,13 @@ def test_reactivated_account_signs_in(paused_ra):
     paused_ra.save(update_fields=["is_active"])
     resp = _sign_in("paused_ra", "right-pass-123")
     assert resp.status_code == 200 and "access" in resp.json()
+
+
+def test_signing_in_records_the_sign_in(db):
+    """A sign-in sets last_login (30 Nov 2026). Before, simplejwt never did, so a working RA showed 'never signed in'."""
+    role, _ = Role.objects.get_or_create(name=Role.TELEPHONE_RA)
+    u = User.objects.create_user(username="working_ra", password="right-pass-123", role=role)
+    assert u.last_login is None
+    assert _sign_in("working_ra", "right-pass-123").status_code == 200
+    u.refresh_from_db()
+    assert u.last_login is not None

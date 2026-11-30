@@ -199,6 +199,9 @@ SIMPLE_JWT = {
     ),
     "SIGNING_KEY": env("JWT_SIGNING_KEY", default=SECRET_KEY),
     "AUTH_HEADER_TYPES": ("Bearer",),
+    # Record each sign-in in User.last_login (25-30 Nov 2026). simplejwt leaves it alone by default, so an RA who signed
+    # in every day still showed "never signed in" -- and the PI moved a working RA's whole list on that basis.
+    "UPDATE_LAST_LOGIN": True,
 }
 
 CORS_ALLOWED_ORIGINS = env.list(
@@ -276,8 +279,9 @@ KOBO_RECONCILIATION_INTERVAL_MINUTES = env.int(
 DOCUMENT_MAX_UPLOAD_MB = env.int("DOCUMENT_MAX_UPLOAD_MB", default=60)
 # Documentary-evidence target: coded, QA-included documents. 108 (PI, 25 Oct 2026) -- every register entry with a
 # file was coded and submitted; it replaced the planned 50-75 range. 121 since 8 Nov 2026: the 108 main-study
-# documents plus the 13 coded in the ZAS 2026 pilot. A methodology number, so config, not a literal.
-DOCUMENT_TARGET = env.int("DOCUMENT_TARGET", default=121)
+# documents plus the 13 coded in the ZAS 2026 pilot. 136 since 26 Nov 2026: 15 more main-study documents were coded
+# and included (DOC-0144..0158), so 123 main + 13 pilot. A methodology number, so config, not a literal.
+DOCUMENT_TARGET = env.int("DOCUMENT_TARGET", default=136)
 # The ABI expert content-validation panel (apps/experts; ABI validation protocol 4.1, PI 8 Nov 2026): 12 completed
 # expert questionnaires, by panel area. Once EXPERT_TARGET experts have completed, no new invitation is issued.
 # Invitations go out only once EXPERT_ETHICS_REFERENCE holds the approval reference: the questionnaire and protocol
