@@ -130,6 +130,7 @@ class _Ref:
 def _link_records(key: str, payloads: list[dict]) -> None:
     if key == "kii":
         _complete_kii_coding(payloads)
+        _flag_shared_kii_links(payloads)
         from apps.ra.credit import refresh as refresh_ra_credits  # credit the RA for each KII completed (2026-11-08)
 
         refresh_ra_credits()
@@ -155,6 +156,19 @@ def _complete_kii_coding(payloads: list[dict]) -> None:
         advance_on_self_service(record, SELF_SERVICE_SUBMITTED)
         release_unchecked_profiles(record)  # no fact checked at all: the PI's standing deviation (1 Dec 2026)
         complete_coding_if_settled(record)
+
+
+def _flag_shared_kii_links(payloads: list[dict]) -> None:
+    """One personal link used by more than one organisation goes to the PI as a QA query (kii.services.flag_shared_link,
+    1 Dec 2026) -- before the RA credit refresh that follows, so it is never paid unseen."""
+    from collections import Counter
+
+    from apps.kii.models import KIIRecord
+    from apps.kii.services import flag_shared_link
+
+    counts = Counter(copies.record_label("kii", p) for p in payloads)
+    for record in KIIRecord.objects.filter(kii_id__in=[k for k, n in counts.items() if n > 1]):
+        flag_shared_link(record)
 
 
 def _unlock_deleted_document_codings(payloads: list[dict]) -> None:

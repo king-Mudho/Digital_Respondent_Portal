@@ -919,6 +919,20 @@ works):
 
 ## Notable fixes
 
+### One KII personal link used by many organisations now goes to the PI as a QA query (PI, 1 Dec 2026)
+
+KII-0271's personal link was forwarded and used for 15 KII Guide forms from 14 organisations -- none naming the
+informant, several outside the KII stakeholder groups -- and KII-0267's for 2. Each still counted as one completed,
+QA-passed interview, and nothing drew attention to the extra forms for two days: the portal only asks whether a
+record has a form, not how many or from whom. A KII link is one informant's consent and one KII ID.
+`kii.services.flag_shared_link()` now runs on every KII sync (`kobo.form_sync._flag_shared_kii_links`, before the RA
+credit refresh): when a record's live forms name more than one organisation (`part_a/org_represented`, compared
+ignoring case and punctuation), its QA goes to **Query** with a note naming them, so it is neither counted as passed
+nor paid until the PI looks. It is audited (`kii.shared_link_flagged`, automatic). A resubmission from the same
+organisation is not flagged; a query or rejection the PI already wrote keeps the PI's note; and once the PI passes
+it, it is flagged again only if a further organisation appears. On the live data it matched only KII-0271 and
+KII-0267, which the PI had already queried.
+
 ### A KII whose informant skipped every pre-interview fact no longer waits on "Needs reconciling" (PI, 1 Dec 2026)
 
 When a KII had a locked pre-interview profile and the informant answered the KoboToolbox KII Guide without checking

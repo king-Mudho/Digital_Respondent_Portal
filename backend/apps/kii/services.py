@@ -193,6 +193,53 @@ def record_kii_qa(record: KIIRecord, qa_status: str, *, note: str = "", user) ->
     return record
 
 
+# --- One personal link, several organisations (PI, 1 Dec 2026) ---------------------------------------------------------
+# KII-0271's link was forwarded and used for 15 forms from 14 organisations, none naming the informant; it counted as one
+# completed, QA-passed interview and nobody noticed for two days. A KII link is one informant's consent and one KII ID.
+
+KII_ORG_FIELD = "part_a/org_represented"
+
+
+def _org_key(value) -> str:
+    return " ".join("".join(ch if ch.isalnum() else " " for ch in str(value or "").lower()).split())
+
+
+def flag_shared_link(record: KIIRecord) -> bool:
+    """When a KII's live KoboToolbox forms name more than one organisation, put its QA on Query with a note so the PI
+    sees it before it is counted or paid. Once per set of organisations: a PI who has looked and passed it is not
+    overruled again unless a further organisation appears. Audited as automatic. Returns True if it flagged."""
+    from apps.kobo.models import KoboFormSubmission
+
+    from .models import KIIQAStatus
+
+    names = {}
+    for payload in KoboFormSubmission.objects.filter(form_key="kii", record=record.kii_id, removed_at__isnull=True)             .order_by("submitted_at").values_list("payload", flat=True):
+        key = _org_key((payload or {}).get(KII_ORG_FIELD))
+        if key:
+            names.setdefault(key, str(payload.get(KII_ORG_FIELD)).strip())
+    if len(names) < 2:
+        return False
+    seen = set((record.metadata or {}).get("shared_link_orgs") or [])
+    if set(names) <= seen:
+        return False
+    record.metadata = {**(record.metadata or {}), "shared_link_orgs": sorted(set(names) | seen)}
+    record.save(update_fields=["metadata", "updated_at"])
+    shown = ", ".join(list(names.values())[:6]) + (f" and {len(names) - 6} more" if len(names) > 6 else "")
+    note = (f"Flagged automatically: this one personal link has KII Guide forms from {len(names)} organisations "
+            f"({shown}). Check which is the invited informant's, and give anyone else their own link.")[:500]
+    # A query or rejection already on it (the PI's own note) is left as the PI wrote it.
+    if record.status == KIIStatus.COMPLETED and record.qa_status not in (KIIQAStatus.QUERY, KIIQAStatus.REJECTED):
+        before = record.qa_status
+        record.qa_status, record.qa_note = KIIQAStatus.QUERY, note
+        record.qa_by, record.qa_at = None, timezone.now()
+        record.save(update_fields=["qa_status", "qa_note", "qa_by", "qa_at", "updated_at"])
+        log_action("kii.qa_decided", record, {"kii_id": record.kii_id, "from": before, "to": KIIQAStatus.QUERY,
+                                              "note": note, "automatic": True}, user=None)
+    log_action("kii.shared_link_flagged", record, {"kii_id": record.kii_id, "organisations": list(names.values()),
+                                                    "automatic": True}, user=None)
+    return True
+
+
 def kii_form_is_configured() -> bool:
     return bool((settings.KOBO_KII_FORM_URL or "").strip())
 
