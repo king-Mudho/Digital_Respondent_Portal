@@ -48,7 +48,7 @@ const screens = [
     roles: [R.PI, R.FC, R.AN, R.SUP],
     purpose: "The one-page picture of the study: how many cases are where in the funnel, response and quality headlines, and the weakest parts of the sample. Counts and rates only; never a name.",
     rows: [
-      ["Tiles: QUAN completed, KII completed, Documents coded, Days to data lock, Fieldwork expenditure to date", "Show the headline counts against their targets, the days left to the data lock (30 November 2026) and the spend so far. Read them; there is nothing to press.", "Aggregates only, so the dashboards are safe to show to people who must not see respondent identities.", "Numbers update whenever the screen is opened or refreshed."],
+      ["Tiles: QUAN completed, KII completed, Documents coded, Days to data lock, Fieldwork expenditure to date", "Show the headline counts against their targets, the days left to the data lock (15 January 2027) and the spend so far. Read them; there is nothing to press.", "Aggregates only, so the dashboards are safe to show to people who must not see respondent identities.", "Numbers update whenever the screen is opened or refreshed."],
       ["Highest-risk coverage gaps", "Lists the strata (province × organisation type × size) with the lowest fill so far.", "Tells the coordinator where fieldwork effort is most needed to meet the sample design.", "Use it to decide where to send Contact RAs next."],
       ["Links: Sampling, Contact, QA, KII / Documents, Cost", "Open the related dashboards.", "Saves hunting through the menu.", "The linked screen opens."],
     ],
@@ -85,7 +85,7 @@ const screens = [
   {
     id: "dash_kiidoc", group: "Dashboards and Reports (read-only)", title: "KII / Document Dashboard", path: "/admin/dashboard/kii-documents",
     roles: [R.PI, R.FC, R.AN, R.SUP, R.KII, R.DOC],
-    purpose: "Progress of the two qualitative strands against their targets (about 60 KIIs, 108 documents).",
+    purpose: "Progress of the two qualitative strands against their targets (about 60 KIIs, 123 documents).",
     rows: [
       ["KII by status", "Counts KII records at each stage (prospect, invited, scheduled, completed, declined, no-show).", "Shows how far the interview target has come.", "Read only."],
       ["Documents by type / by QA status", "Counts documents by type (official, secondary, platform) and by decision (pending, included, excluded).", "Only included documents count towards the corpus target.", "Read only."],

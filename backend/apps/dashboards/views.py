@@ -26,7 +26,6 @@ from apps.kobo.pilot import counts as pilot_counts
 from apps.qa.models import QAEvent
 from apps.sampling.models import SampleCase, SampleType
 
-DATA_LOCK_DATE = date(2026, 11, 30)
 MAIN_TARGET = 400
 KII_TARGET = 60
 
@@ -56,7 +55,7 @@ class ExecutiveDashboardView(APIView):
         kii_completed = KIIRecord.objects.filter(status=KIIStatus.COMPLETED).count()
         documents_coded = DocumentRecord.objects.filter(qa_status=DocumentQAStatus.INCLUDED).count()
         pilot = pilot_counts()
-        days_remaining = (DATA_LOCK_DATE - date.today()).days
+        days_remaining = (settings.DATA_LOCK_DATE - date.today()).days
         total_cost = CostEvent.objects.aggregate(total=Sum("amount"))["total"] or 0
 
         gaps = list(
@@ -78,6 +77,7 @@ class ExecutiveDashboardView(APIView):
             # The ABI expert content-validation panel (2026-11-08).
             "experts_completed": expert_completed(), "experts_target": settings.EXPERT_TARGET,
             "days_remaining_to_data_lock": days_remaining,
+            "data_lock_date": settings.DATA_LOCK_DATE.isoformat(),
             "fieldwork_expenditure_to_date": str(total_cost),
             "highest_risk_coverage_gaps": gaps,
         })

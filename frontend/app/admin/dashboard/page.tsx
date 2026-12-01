@@ -34,6 +34,8 @@ interface ExecutiveDashboard {
   experts_completed?: number;
   experts_target?: number;
   days_remaining_to_data_lock: number;
+  /** ISO date from settings.DATA_LOCK_DATE: the label is never a second hardcoded copy. */
+  data_lock_date?: string;
   fieldwork_expenditure_to_date: string;
   highest_risk_coverage_gaps: Array<Record<string, unknown>>;
 }
@@ -78,7 +80,7 @@ export default function ExecutiveDashboardPage() {
             <StatCard
               label="Days to data lock"
               value={data.days_remaining_to_data_lock}
-              sublabel="30 November 2026"
+              sublabel={data.data_lock_date ? new Date(`${data.data_lock_date}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : undefined}
             />
           </div>
           <StatCard

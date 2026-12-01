@@ -7,7 +7,7 @@ docs/25_FUTURE_ABI_ENGINE_PHASE4.md and AGENTS.md ground rule 3. Its own
 config/data-driven per AGENTS.md ground rule 7, never hardcoded here.
 """
 
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
 import environ
@@ -424,6 +424,11 @@ TWILIO_BALANCE_WARN_DAYS = env.int("TWILIO_BALANCE_WARN_DAYS", default=7)
 # A WhatsApp/SMS still showing Queued or Sent this many minutes after sending is checked with Twilio directly, back to
 # this many hours (25 Nov 2026, outbound.recheck_statuses): a lost delivery report no longer leaves it Sent for good.
 TWILIO_STATUS_RECHECK_AFTER_MINUTES = env.int("TWILIO_STATUS_RECHECK_AFTER_MINUTES", default=15)
+
+# The fieldwork data-lock date (AGENTS.md rule 7: a methodology date is config, not a literal). It was hardcoded as
+# 30 Nov 2026 in two places; on 1 Dec 2026 the PI extended it to 15 Jan 2027 on the supervisor's advice (to use the
+# holiday; the new semester starts in January, so this is the last extension). Change it in backend/.env.
+DATA_LOCK_DATE = date.fromisoformat(env.str("DATA_LOCK_DATE", default="2027-01-15"))
 TWILIO_STATUS_RECHECK_WITHIN_HOURS = env.int("TWILIO_STATUS_RECHECK_WITHIN_HOURS", default=72)
 # Twilio's price per SMS segment to Zimbabwe (checked 2026-10-07), for the cost estimate shown before a batch.
 TWILIO_SMS_SEGMENT_PRICE_USD = env.float("TWILIO_SMS_SEGMENT_PRICE_USD", default=0.3212)

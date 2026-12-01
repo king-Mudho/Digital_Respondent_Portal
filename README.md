@@ -87,7 +87,8 @@ The full documentation set for users is under [Documentation](#documentation): a
 manual, one guide per role, and a respondent guide.
 
 This is a research-operations tool supporting an active fieldwork study with a
-30 November 2026 data-lock date — not a production lending or credit-decision system.
+15 January 2027 data-lock date (extended from 30 November 2026 on the
+supervisor's advice; `DATA_LOCK_DATE` in `backend/.env`) — not a production lending or credit-decision system.
 See `docs/18_DATA_PRIVACY_AND_COMPLIANCE.md` for the compliance position.
 
 ---

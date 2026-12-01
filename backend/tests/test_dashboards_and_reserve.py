@@ -139,10 +139,27 @@ def test_activated_reserve_can_now_be_invited(auth_client, locked_reserve_case):
 
 def test_the_document_target_is_a_setting_not_a_literal(auth_client, settings):
     """PI, 25 Oct 2026: 108 coded documents replaced the planned 50-75 range; 8 Nov 2026: 121, adding the 13 coded in
-    the ZAS 2026 pilot. A methodology number lives in config (AGENTS.md rule 7), so the dashboards read DOCUMENT_TARGET
+    the ZAS 2026 pilot; 26 Nov 2026: 136 (123 main + 13 pilot). A methodology number lives in config (AGENTS.md rule 7), so the dashboards read DOCUMENT_TARGET
     and changing it needs no code change."""
-    assert auth_client.get("/api/v1/dashboards/executive/").json()["documents_target"] == 121
+    assert auth_client.get("/api/v1/dashboards/executive/").json()["documents_target"] == 136
     settings.DOCUMENT_TARGET = 120
     for url in ("/api/v1/dashboards/executive/", "/api/v1/dashboards/kii-documents/"):
         assert auth_client.get(url).json()["documents_target"] == 120, url
     assert auth_client.get("/api/v1/reports/overview/").json()["kpis"]["documents_target"] == 120
+
+
+def test_data_lock_date_comes_from_settings(auth_client, main_case, settings):
+    """The data-lock date is config (AGENTS.md rule 7): it was a hardcoded 30 Nov 2026 in the view and again as a
+    label on the page; the PI extended it to 15 Jan 2027 on 1 Dec 2026. Changing the setting changes both."""
+    from datetime import date, timedelta
+
+    settings.DATA_LOCK_DATE = date.today() + timedelta(days=10)
+    body = auth_client.get("/api/v1/dashboards/executive/").json()
+    assert body["days_remaining_to_data_lock"] == 10
+    assert body["data_lock_date"] == settings.DATA_LOCK_DATE.isoformat()
+
+
+def test_the_data_lock_date_is_15_january_2027_by_default():
+    from django.conf import settings as live
+
+    assert live.DATA_LOCK_DATE.isoformat() == "2027-01-15"

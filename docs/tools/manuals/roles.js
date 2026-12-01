@@ -107,7 +107,7 @@ module.exports = [
       ["Daily", "Executive Dashboard and Reports (last 7 days); QA Exceptions older than two days; Follow-ups backlog."],
       ["Weekly", "Coverage and administration-mode balance in Reports; Reserve activations; Audit Log review; cost review; download the questionnaire workbook to monitor data quality."],
       ["When staff change", "Create or deactivate accounts; reassign cases."],
-      ["Before data lock (30 Nov 2026)", "Close QA decisions and exceptions; final exports; store them securely."],
+      ["Before data lock (15 Jan 2027)", "Close QA decisions and exceptions; final exports; store them securely."],
     ],
     tasks: [
       [["h2", "Creating staff accounts for the whole team"], ["steps", [
@@ -357,7 +357,7 @@ module.exports = [
   guide({
     n: 6, key: "Documentary_RA", role: "Documentary RA", title: "Documentary Evidence Research Assistant",
     audience: "Research assistants who collect, assess and code documentary evidence",
-    purpose: "You build the documentary corpus of 108 coded sources: record each document, judge its authenticity before it can be included, explain your reasoning in a memo, and code it with the Document, Digital Platform & Media Analysis Tool in KoboToolbox.",
+    purpose: "You build the documentary corpus of 123 coded sources: record each document, judge its authenticity before it can be included, explain your reasoning in a memo, and code it with the Document, Digital Platform & Media Analysis Tool in KoboToolbox.",
     can: [
       "See the KII/Doc Dashboard, the Documents register and document records.",
       "Create document records: upload the document and let the AI fill in the details and draft the form (Quick add), or type them in.",
@@ -374,7 +374,7 @@ module.exports = [
     ],
     landing: "KII/Doc Dashboard",
     screens: [
-      ["KII/Doc Dashboard", "Documents by type and QA status against the target of 108."],
+      ["KII/Doc Dashboard", "Documents by type and QA status against the target of 123."],
       ["Form PDFs", "Completed document coding forms, and whether the portal matches KoboToolbox (Sync now)."],
       ["Documents", "The corpus; create records by uploading the document, and manage them."],
     ],
@@ -408,7 +408,7 @@ module.exports = [
       ["Auto-fill asks for **Pages to read**", "The PDF has more than 100 pages.", "Enter a range of up to 100 pages, such as one chapter, or tick **Read the whole document in parts**."],
       ["Uploaded the wrong file", "It happens.", "Select **Remove file** beside the file name, then upload the right one."],
     ],
-    quick: [["Target", "108 coded documents"], ["Types", "OFFICIAL, SECONDARY, PLATFORM"], ["Fast path", "New document → upload file → AI fills the record and drafts the form → check details → assess authenticity → review draft → Submit → Sync now"], ["Long report", "One record per chapter: Copy for another chapter, then the chapter's pages"], ["Auto-fill", "AI drafts; you review every field; only Submit sends it"]],
+    quick: [["Target", "123 coded documents"], ["Types", "OFFICIAL, SECONDARY, PLATFORM"], ["Fast path", "New document → upload file → AI fills the record and drafts the form → check details → assess authenticity → review draft → Submit → Sync now"], ["Long report", "One record per chapter: Copy for another chapter, then the chapter's pages"], ["Auto-fill", "AI drafts; you review every field; only Submit sends it"]],
   }),
 
   guide({
