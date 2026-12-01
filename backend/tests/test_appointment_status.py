@@ -4,7 +4,10 @@ facing serializer, but that left no way for an RA to actually confirm or
 complete an appointment -- adding the dedicated status endpoint here.
 """
 
+from datetime import timedelta
+
 import pytest
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts.models import Role, User
@@ -64,12 +67,17 @@ def _consented_token(main_case):
     return raw_token
 
 
+def _soon():
+    """A week from now: a fixed date here turned into a past one on 1 Dec 2026 and the public endpoint refused it."""
+    return (timezone.now() + timedelta(days=7)).isoformat()
+
+
 def test_public_create_cannot_set_status_directly(main_case):
     raw_token = _consented_token(main_case)
     client = APIClient()
     resp = client.post("/api/v1/appointments/", {
         "token": raw_token,
-        "scheduled_for": "2026-12-01T10:00:00Z",
+        "scheduled_for": _soon(),
         "mode": AppointmentMode.PHONE,
         "status": AppointmentStatus.COMPLETED,  # should be ignored
     }, format="json")
@@ -95,7 +103,7 @@ def test_public_create_requires_participation_consent(main_case):
 
     resp = client.post("/api/v1/appointments/", {
         "token": raw_token,
-        "scheduled_for": "2026-12-01T10:00:00Z",
+        "scheduled_for": _soon(),
         "mode": AppointmentMode.PHONE,
     }, format="json")
 
@@ -121,7 +129,7 @@ def test_public_create_refused_after_consent_is_declined(main_case):
 
     resp = client.post("/api/v1/appointments/", {
         "token": raw_token,
-        "scheduled_for": "2026-12-01T10:00:00Z",
+        "scheduled_for": _soon(),
         "mode": AppointmentMode.PHONE,
     }, format="json")
 

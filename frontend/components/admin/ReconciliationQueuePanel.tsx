@@ -36,8 +36,9 @@ export function ReconciliationQueuePanel() {
         </h3>
         <p className="text-xs text-text-muted">
           These informants finished the KII Guide, but some background facts need a researcher: they corrected them,
-          answered an open question, or skipped the check. Open the record&apos;s Interview sheet to record the final value,
-          or a protocol deviation if it can&apos;t be settled. Coding completes by itself once they&apos;re all done.
+          answered an open question, or skipped some of them. Open the record&apos;s Interview sheet to record the final value,
+          or a protocol deviation if it can&apos;t be settled. Coding completes by itself once they&apos;re all done. An
+          informant who skipped every fact is not listed: the portal records the PI&apos;s standing deviation for them.
         </p>
       </div>
       <ul className="divide-y divide-border text-sm">

@@ -144,13 +144,16 @@ def _link_records(key: str, payloads: list[dict]) -> None:
 def _complete_kii_coding(payloads: list[dict]) -> None:
     """A KII Guide in KoboToolbox means the interview happened: the record becomes COMPLETED (if its informant gave
     participation consent -- kii.services.advance_on_self_service) and its coding completes once its pre-interview
-    facts are settled. Until 2026-10-13 only the coding moved, and only when no profile was locked."""
+    facts are settled -- or, if the informant checked none of them, once the PI's standing deviation is recorded
+    (proit.services.release_unchecked_profiles, 1 Dec 2026). Until 2026-10-13 only the coding moved, and only when no profile was locked."""
     from apps.kii.models import CodingStatus, KIIRecord
     from apps.kii.services import SELF_SERVICE_SUBMITTED, advance_on_self_service, complete_coding_if_settled
+    from apps.proit.services import release_unchecked_profiles
 
     ids = {copies.record_label("kii", p) for p in payloads}
     for record in KIIRecord.objects.filter(kii_id__in=ids).exclude(coding_status=CodingStatus.COMPLETE):
         advance_on_self_service(record, SELF_SERVICE_SUBMITTED)
+        release_unchecked_profiles(record)  # no fact checked at all: the PI's standing deviation (1 Dec 2026)
         complete_coding_if_settled(record)
 
 

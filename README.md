@@ -919,6 +919,18 @@ works):
 
 ## Notable fixes
 
+### A KII whose informant skipped every pre-interview fact no longer waits on "Needs reconciling" (PI, 1 Dec 2026)
+
+When a KII had a locked pre-interview profile and the informant answered the KoboToolbox KII Guide without checking
+any of its facts, the record sat on "Needs reconciling" with "N not checked", and its coding never completed. Six did
+on 1 December (KII-0009, 0010, 0015, 0020, 0084, 0103). The PI decided the facts only exist to shorten the interview:
+an informant who answers the whole Guide themselves leaves nothing missing. `proit.services.release_unchecked_profiles()`
+now runs when the KII Guide arrives (`kobo.form_sync._complete_kii_coding`) and records the protocol deviation with
+the PI's note, audited as `proit.protocol_deviation_recorded` with `automatic: true`. Only a profile with **no** fact
+verified qualifies: a single confirmed or corrected fact keeps the record on the list for a researcher, and a deviation
+a person already recorded is left untouched. The flag stays on the profile, so the analysis can still tell these
+interviews from those where the facts were checked.
+
 ### An RA's My work showed nothing earned on the first of a month (1 Dec 2026)
 
 My work opened on "this month", so on 1 December every RA's commission read $0.00 or near it -- Geyi, owed $30.00,

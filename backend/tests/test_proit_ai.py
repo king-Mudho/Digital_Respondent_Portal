@@ -488,12 +488,16 @@ def test_a_kii_coding_cannot_complete_until_reconciled_and_the_sync_completes_it
     profile = create_pre_profile(kii_record=record)
     field = add_field(profile, "legal_name", documentary_value="Test Bank")
     add_evidence(field, source_title="Annual report", source_confidence="HIGH", source_authority="TIER_1_STATUTORY")
+    second = add_field(profile, "key_products", documentary_value="Loans")
+    add_evidence(second, source_title="Annual report", source_confidence="HIGH", source_authority="TIER_1_STATUTORY")
     lock_pre_profile(profile, reviewer=User.objects.create_user(username="rev-kii", password="x"))
 
     with pytest.raises(InvalidKIITransition) as exc:
         advance_coding_status(record, CodingStatus.COMPLETE)
     assert "Reconcile the pre-interview profile first" in str(exc.value)
 
+    # One fact checked, one not: partly checked is not the PI's "skipped them all" (1 Dec 2026), so it waits.
+    _client(Role.KII_RA, "kii_ra_v0").post(f"/api/v1/proit/fields/{second.pk}/verify/", {"status": "YES_CORRECT"}, format="json")
     # the automatic completion from a synced KII Guide skips it, and finishes the job once reconciled
     from apps.kobo.form_sync import _complete_kii_coding
 

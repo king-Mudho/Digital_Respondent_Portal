@@ -435,6 +435,46 @@ def record_protocol_deviation(pre_profile: PreProfile, *, note: str, user) -> Pr
     return pre_profile
 
 
+# PI, 1 Dec 2026: the pre-interview facts only exist to shorten a KII. An informant who skips them and answers the whole
+# KII Guide themselves leaves nothing missing, so a profile with NOT ONE fact checked is released with this note.
+UNCHECKED_FACTS_NOTE = (
+    "Pre-interview facts not checked with the informant: the interview was done in the KoboToolbox KII Guide, "
+    "where the informant answered every question themselves. The facts only existed to shorten the interview, "
+    "so nothing is missing (PI decision, 1 Dec 2026). Recorded automatically when the KII Guide arrived."
+)
+
+
+def release_unchecked_profiles(kii_record) -> int:
+    """When a completed KII's informant checked none of its pre-interview facts, record the protocol deviation the PI
+    decided on (1 Dec 2026) so the record does not wait on "Needs reconciling" for nothing. Only a profile with no fact
+    verified at all qualifies: one where the informant corrected, qualified or answered even one fact still goes to a
+    researcher, because that needs a reconciled value. Audited as automatic. Returns how many profiles it released."""
+    from apps.audit.utils import log_action
+    from apps.kii.models import KIIStatus
+
+    from .models import ReconciliationStatus
+
+    if kii_record is None or kii_record.status != KIIStatus.COMPLETED:
+        return 0
+    released = 0
+    for profile in PreProfile.objects.filter(kii_record=kii_record, prepopulation_locked_at__isnull=False):
+        if profile.reconciliation_status == ReconciliationStatus.UNRESOLVED:
+            continue
+        fields = list(profile.fields.all())
+        if not fields or any(f.verification_status for f in fields):
+            continue
+        profile.reconciliation_status = ReconciliationStatus.UNRESOLVED
+        profile.protocol_deviation = True
+        profile.deviation_note = UNCHECKED_FACTS_NOTE
+        profile.save(update_fields=["reconciliation_status", "protocol_deviation", "deviation_note"])
+        log_action("proit.protocol_deviation_recorded", profile,
+                   {"kii_id": kii_record.kii_id, "automatic": True, "because": "no_fact_checked", "facts": len(fields)},
+                   user=None)
+        queue_kobo_push(profile)
+        released += 1
+    return released
+
+
 def reconciliation_blocker(*, sample_case=None, kii_record=None) -> str | None:
     """None when the case may count as complete; otherwise the reason it may not. Only a case that HAS a
     locked pre-interview profile with facts on it is held to this -- PROIT is optional per case."""

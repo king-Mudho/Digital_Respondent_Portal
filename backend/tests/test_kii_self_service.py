@@ -178,15 +178,28 @@ def test_a_correction_waits_on_the_list_and_the_reconciled_value_completes_it(db
     assert fc.get(QUEUE).json()["results"] == []
 
 
-def test_a_skipped_check_is_listed_as_not_verified(db):
+def test_a_partly_skipped_check_is_listed_as_not_verified(db):
     record = _record()
-    _profile(record)
+    year = _profile(record, low=True).fields.get(field_id="year_established")
     raw, _, _ = issue_kii_invitation(record)
     _consent(raw)
+    APIClient().post(VERIFY, {"token": raw, "field_id": year.pk, "status": "YES_CORRECT"}, format="json")
     _submitted(record)
     fc = APIClient()
     fc.force_authenticate(_user(Role.PI_ADMIN, "q_pi"))
     assert fc.get(QUEUE).json()["results"][0]["not_verified"] == 1
+
+
+def test_a_wholly_skipped_check_is_released_by_the_pis_standing_deviation(db):
+    # PI, 1 Dec 2026: an informant who checked no fact answered the whole KII Guide, so nothing is missing.
+    record = _record()
+    _profile(record)
+    raw, _, _ = issue_kii_invitation(record)
+    _consent(raw)
+    assert _submitted(record).coding_status == CodingStatus.COMPLETE
+    fc = APIClient()
+    fc.force_authenticate(_user(Role.PI_ADMIN, "q_pi2"))
+    assert fc.get(QUEUE).json()["results"] == []
 
 
 def test_the_queue_is_refused_to_roles_without_interview_work(db):
