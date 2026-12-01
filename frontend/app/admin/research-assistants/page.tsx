@@ -25,7 +25,8 @@ export default function ResearchAssistantsPage() {
 }
 
 function TeamView() {
-  const [since, setSince] = useState(firstOfMonth());
+  // Opens on all time (PI, 1 Dec 2026), like My work; This month narrows it to the pay month.
+  const [since, setSince] = useState("");
   const [until, setUntil] = useState("");
   const query = periodQuery(since, until);
   const { data, isLoading, error } = useQuery({ queryKey: ["ra-team", query], queryFn: () => adminFetch<Team>(`/ra/team/?${query}`) });
@@ -49,6 +50,7 @@ function TeamView() {
           <label>From <input type="date" value={since} onChange={(e) => setSince(e.target.value)} className="ml-1 rounded-md border border-border bg-surface px-2 py-1 text-sm text-text" /></label>
           <label>To <input type="date" value={until} onChange={(e) => setUntil(e.target.value)} className="ml-1 rounded-md border border-border bg-surface px-2 py-1 text-sm text-text" /></label>
           <button type="button" className="underline" onClick={() => { setSince(""); setUntil(""); }}>All time</button>
+          <button type="button" className="underline" onClick={() => { setSince(firstOfMonth()); setUntil(""); }}>This month</button>
           <a href={`/api/proxy/ra/team/?${query}${query ? "&" : ""}download=csv`} className="rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-text hover:bg-bg">
             Download pay sheet (CSV)
           </a>

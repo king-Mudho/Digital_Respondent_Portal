@@ -938,7 +938,7 @@ saw nothing -- and RAs reported the portal was not showing what they had earned.
 filtering them out. It also started a day early: `firstOfMonth()` built local midnight on the 1st and took
 `toISOString()`, which in Harare (UTC+2) is still the previous day. My work now opens on **all time**, with a
 **This month** button beside **All time**, and `firstOfMonth()` builds the date from the local calendar. The PI's
-Research assistants page still opens on the current month for the pay sheet, now on the right day.
+Research assistants page does the same (PI, same day), so its table and pay sheet open on all time too.
 
 ### A Reserve can be contacted alongside its Main before data lock (PI decision, 27 Nov 2026)
 
