@@ -119,6 +119,8 @@ export function periodQuery(since: string, until: string): string {
 }
 
 export function firstOfMonth(): string {
+  // Built from the local date, not toISOString(): in Harare (UTC+2) local midnight on the 1st is still the last day
+  // of the previous month in UTC, so the old version started every period a day early.
   const d = new Date();
-  return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().slice(0, 10);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
 }

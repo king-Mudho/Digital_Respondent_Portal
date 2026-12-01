@@ -919,6 +919,15 @@ works):
 
 ## Notable fixes
 
+### An RA's My work showed nothing earned on the first of a month (1 Dec 2026)
+
+My work opened on "this month", so on 1 December every RA's commission read $0.00 or near it -- Geyi, owed $30.00,
+saw nothing -- and RAs reported the portal was not showing what they had earned. No credit was lost; the page was
+filtering them out. It also started a day early: `firstOfMonth()` built local midnight on the 1st and took
+`toISOString()`, which in Harare (UTC+2) is still the previous day. My work now opens on **all time**, with a
+**This month** button beside **All time**, and `firstOfMonth()` builds the date from the local calendar. The PI's
+Research assistants page still opens on the current month for the pay sheet, now on the right day.
+
 ### A Reserve can be contacted alongside its Main before data lock (PI decision, 27 Nov 2026)
 
 Four days before data lock, with many Main cases sent a link but not answering, the PI decided to contact the Reserves

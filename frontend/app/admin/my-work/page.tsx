@@ -30,7 +30,8 @@ export default function MyWorkPage() {
 }
 
 function MyWorkView() {
-  const [since, setSince] = useState(firstOfMonth());
+  // Opens on all time (PI, 1 Dec 2026): on the first of a month a "this month" default read as nothing earned.
+  const [since, setSince] = useState("");
   const [until, setUntil] = useState("");
   const { data, isLoading, error } = useQuery({
     queryKey: ["my-work", since, until],
@@ -53,7 +54,7 @@ function MyWorkView() {
         <p className="text-xs uppercase tracking-wide text-text-muted">Commission earned</p>
         <p className="text-3xl font-semibold tabular-nums text-success">{usd(t?.earned_usd)}</p>
         <p className="text-xs text-text-muted">
-          {t?.total ?? 0} completion{(t?.total ?? 0) === 1 ? "" : "s"} credited to you in the period below, at{" "}
+          {t?.total ?? 0} completion{(t?.total ?? 0) === 1 ? "" : "s"} credited to you {since || until ? "in the period below" : "so far (all time)"}, at{" "}
           {usd(data.commission_usd)} each. Each one earns once it has passed QA. Set
           the dates to your pay period.
         </p>
@@ -122,6 +123,7 @@ function MyWorkView() {
             To <input type="date" value={until} onChange={(e) => setUntil(e.target.value)} className="ml-1 rounded-md border border-border bg-surface px-2 py-1 text-sm text-text" />
           </label>
           <button type="button" className="text-xs underline" onClick={() => { setSince(""); setUntil(""); }}>All time</button>
+          <button type="button" className="text-xs underline" onClick={() => { setSince(firstOfMonth()); setUntil(""); }}>This month</button>
         </div>
         <CreditList credits={data.credits} showRA={false} empty="Nothing credited to you in this period yet." />
       </div>
