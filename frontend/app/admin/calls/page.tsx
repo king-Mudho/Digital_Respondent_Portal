@@ -9,6 +9,7 @@ import { IfScreen, WriteOnly } from "@/components/admin/RoleGate";
 import { StudyBriefPanel } from "@/components/admin/StudyBriefPanel";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { KiiClosedNotice, type KiiClosed } from "@/components/admin/KiiClosedNotice";
 import { adminFetch } from "@/lib/api/admin";
 
 type Stage = "started" | "consented" | "opened" | "not_opened" | "no_link";
@@ -61,6 +62,7 @@ interface CallList {
   results: CallItem[];
   count: number;
   stage_counts: Record<Stage, number>;
+  kii_closed?: KiiClosed | null;
   stage_labels: Record<Stage, string>;
   /** How many of the people listed (before the stage filter) said YES to the introduction (2026-11-12). */
   said_yes_count?: number;
@@ -110,6 +112,7 @@ export default function CallsPage() {
         happened. Never read out or change anyone&apos;s answers, and never describe the study as a loan, an approval,
         a credit rating or a guarantee.
       </p>
+      <KiiClosedNotice closed={data?.kii_closed} />
 
       <Card className="space-y-3 mb-4">
         {data && data.studies.length > 1 && (

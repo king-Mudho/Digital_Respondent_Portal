@@ -26,6 +26,8 @@ interface KIIRecord {
   coding_status: string;
   assigned_ra_name: string;
   qa_status: string;
+  /** Its KII Guide arrived after the KII target was reached (2 Dec 2026): counted apart, credited to no RA. */
+  after_target?: boolean;
 }
 
 interface KiiBatchInfo {
@@ -324,9 +326,11 @@ function KIIRegister() {
                       <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${QA_TONE[k.qa_status] ?? QA_TONE.PENDING}`}>
                         {QA_LABEL[k.qa_status] ?? k.qa_status}
                       </span>
-                    ) : (
-                      <span className="text-text-muted">—</span>
-                    )}
+                    ) : null}
+                    {k.after_target ? (
+                      <span className="mt-1 block whitespace-nowrap text-[11px] font-semibold text-warning">Submitted after the reached target</span>
+                    ) : null}
+                    {k.status === "COMPLETED" ? null : <span className="text-text-muted">—</span>}
                   </td>
                   <td className="py-2 pr-4">{k.assigned_ra_name || <span className="text-text-muted">—</span>}</td>
                   <td className="py-2 pr-4">{k.transcript_status}</td>

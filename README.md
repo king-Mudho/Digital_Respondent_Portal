@@ -919,6 +919,22 @@ works):
 
 ## Notable fixes
 
+### KII recruitment closes by itself at the target; later interviews count apart and earn no RA (PI, 2 Dec 2026)
+
+With the KII target in sight the PI wanted the RAs' effort moved to the Main-400 questionnaires. `apps/kii/closure.py`
+closes KII recruitment the moment the `KII_TARGET`-th interview (env, default 60) **passes QA** -- `record_kii_qa()`
+checks after every pass, and a rejected or queried interview never counts. Closing records a
+`KIIRecruitmentClosure`, takes every open KII off its RA's list (audited `ra.assigned` to unassigned, and
+`kii.target_reached`), and from then on: an informant who never had a link is not introduced
+(`send_kii_introduction`, the intro reminders, a YES reply) or given one (`issue_kii_invitation` refuses); a new link
+is never put on an RA's list; and the RAs see a notice on My work and Calls. An informant who already holds a link can
+still finish. Their interview is COMPLETED, labelled "Submitted after the reached target" on the KII Register, kept
+out of the executive dashboard's KII figure (shown as "+N after the target"), and credited to no RA.
+
+The executive dashboard's KII figure also changed meaning: it counted every COMPLETED record, so on 2 Dec it read
+60 / 60 while one of those was rejected and one on query -- 58 had passed. It now counts passed interviews, as the
+questionnaire figure always has.
+
 ### One KII personal link used by many organisations now goes to the PI as a QA query (PI, 1 Dec 2026)
 
 KII-0271's personal link was forwarded and used for 15 KII Guide forms from 14 organisations -- none naming the

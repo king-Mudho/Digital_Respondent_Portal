@@ -1,3 +1,4 @@
+import type { KiiClosed } from "@/components/admin/KiiClosedNotice";
 /** Research assistants, their work and the completions credited to them (backend apps/ra, 2026-11-08). */
 
 export interface CreditRow {
@@ -52,6 +53,8 @@ export interface MyWork {
   commission_usd: number;
   /** The PI only: paused research assistants, to reactivate (25 Nov 2026). Never sent to an RA. */
   paused?: PausedRA[];
+  /** Set once the KII target is reached and KIIs are closed (2 Dec 2026). */
+  kii_closed?: KiiClosed | null;
 }
 
 export interface TeamMember {

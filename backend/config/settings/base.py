@@ -429,6 +429,8 @@ TWILIO_STATUS_RECHECK_AFTER_MINUTES = env.int("TWILIO_STATUS_RECHECK_AFTER_MINUT
 # 30 Nov 2026 in two places; on 1 Dec 2026 the PI extended it to 15 Jan 2027 on the supervisor's advice (to use the
 # holiday; the new semester starts in January, so this is the last extension). Change it in backend/.env.
 DATA_LOCK_DATE = date.fromisoformat(env.str("DATA_LOCK_DATE", default="2027-01-15"))
+# KII interviews that must pass QA before KII recruitment closes by itself (PI, 2 Dec 2026; apps/kii/closure.py).
+KII_TARGET = env.int("KII_TARGET", default=60)
 TWILIO_STATUS_RECHECK_WITHIN_HOURS = env.int("TWILIO_STATUS_RECHECK_WITHIN_HOURS", default=72)
 # Twilio's price per SMS segment to Zimbabwe (checked 2026-10-07), for the cost estimate shown before a batch.
 TWILIO_SMS_SEGMENT_PRICE_USD = env.float("TWILIO_SMS_SEGMENT_PRICE_USD", default=0.3212)

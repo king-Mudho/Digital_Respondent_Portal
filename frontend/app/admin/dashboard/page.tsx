@@ -23,6 +23,9 @@ interface ExecutiveDashboard {
   quan_completed: number;
   quan_target: number;
   kii_completed: number;
+  /** KII Guides that arrived after the KII target was reached (2 Dec 2026): shown beside, never inside. */
+  kii_after_target?: number;
+  kii_closed?: boolean;
   kii_target: number;
   documents_coded: number;
   documents_target: number;
@@ -72,7 +75,17 @@ export default function ExecutiveDashboardPage() {
                 ["Documents coded", withPilot(data.documents_coded, data.documents_pilot), data.documents_target],
               ] as const
             ).map(([label, count, target]) => (
-              <StatCard key={label} label={label} value={`${count.total} / ${target}`} sublabel={count.split || undefined} />
+              <StatCard
+                key={label}
+                label={label}
+                value={`${count.total} / ${target}`}
+                sublabel={
+                  [count.split, label === "KII completed" && data.kii_closed
+                    ? `passed QA · closed${data.kii_after_target ? ` · +${data.kii_after_target} after the target` : ""}`
+                    : label === "KII completed" ? "passed QA" : ""]
+                    .filter(Boolean).join(" · ") || undefined
+                }
+              />
             ))}
             {data.experts_target ? (
               <StatCard label="ABI experts completed" value={`${data.experts_completed ?? 0} / ${data.experts_target}`} />

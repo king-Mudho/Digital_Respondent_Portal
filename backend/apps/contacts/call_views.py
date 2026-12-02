@@ -23,8 +23,11 @@ class CallListView(APIView):
     def get(self, request):
         p = request.query_params
         study = p.get("study", "all") if p.get("study") in ("all", "main", "kii") else "all"
-        return Response(call_list(request.user, study=study, stage=p.get("stage", "all"), q=p.get("q", ""),
-                                  said_yes=p.get("said_yes") in ("1", "true")))
+        from apps.kii.closure import status as kii_closed
+
+        data = call_list(request.user, study=study, stage=p.get("stage", "all"), q=p.get("q", ""),
+                         said_yes=p.get("said_yes") in ("1", "true"))
+        return Response({**data, "kii_closed": kii_closed()})  # the notice the RAs see (PI, 2 Dec 2026)
 
 
 class CallLogView(APIView):

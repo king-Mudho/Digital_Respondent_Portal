@@ -111,6 +111,9 @@ class MyWorkView(APIView):
             # The PI sees the paused RAs here too (25 Nov 2026), to reactivate them. An RA never gets this key: My work
             # shows them only their own.
             body["paused"] = _paused_ras({r["ra_id"]: r for r in credits.summary(_credits_qs())})
+        from apps.kii.closure import status as kii_closed
+
+        body["kii_closed"] = kii_closed()  # KIIs closed at the target: the notice every RA sees (PI, 2 Dec 2026)
         return Response(body)
 
 

@@ -302,7 +302,12 @@ def _send_kii_intro(record, number: str, channel: str, *, reminder: bool, user):
 
 
 def send_kii_introduction(record, *, user) -> Outreach:
-    """Introduce the study to one KII informant and ask whether they will take part (2026-10-14)."""
+    """Introduce the study to one KII informant and ask whether they will take part (2026-10-14). Refused once KII
+    recruitment has closed (apps/kii/closure.py, PI 2 Dec 2026)."""
+    from apps.kii.closure import closed_message, is_closed
+
+    if is_closed():
+        raise OutreachError("kii_closed", closed_message(), 409)
     channel = intro_channel(kii=True)
     if channel is None:
         raise OutreachError("not_configured",
@@ -678,6 +683,10 @@ def _kii_ready(record) -> bool:
     from apps.kii.batch import OPEN_STATUSES
     from apps.kii.models import KIIInvitationToken, KIIStatus
 
+    from apps.kii.closure import had_a_link, is_closed
+
+    if is_closed() and not had_a_link(record):  # no first link once KIIs are closed (PI, 2 Dec 2026)
+        return False
     open_link = KIIInvitationToken.objects.filter(kii_record=record, status__in=OPEN_STATUSES, expires_at__gt=timezone.now())
     return record.status in (KIIStatus.PROSPECT, KIIStatus.INVITED) and not open_link.exists()
 

@@ -26,6 +26,8 @@ class KIIRecordSerializer(serializers.ModelSerializer):
     assigned_ra_name = serializers.SerializerMethodField()
     found_by_name = serializers.SerializerMethodField()
     qa_by_name = serializers.SerializerMethodField()
+    # "Submitted after the target was reached" (PI, 2 Dec 2026): its KII Guide arrived after KIIs closed.
+    after_target = serializers.SerializerMethodField()
 
     class Meta:
         model = KIIRecord
@@ -36,6 +38,7 @@ class KIIRecordSerializer(serializers.ModelSerializer):
             "thematic_coverage_tags", "field_notes", "participation_consent_decision",
             "recording_consent_decision", "kii_form_configured", "coding_url",
             "assigned_ra", "assigned_ra_name", "found_by", "found_by_name", "qa_status", "qa_note", "qa_by_name", "qa_at",
+            "after_target",
         ]
         # status/transcript_status/coding_status are read-only here on purpose (found
         # 2026-10-01 while adding the record-details edit screen, never exploited): a
@@ -50,7 +53,17 @@ class KIIRecordSerializer(serializers.ModelSerializer):
             "id", "kii_id", "kii_form_configured", "coding_url",
             "status", "transcript_status", "coding_status",
             "assigned_ra", "assigned_ra_name", "found_by", "found_by_name", "qa_status", "qa_note", "qa_by_name", "qa_at",
+            "after_target",
         ]
+
+    def get_after_target(self, obj) -> bool:
+        from .closure import after_target, closure
+
+        if "_kii_closure" not in self.context:
+            self.context["_kii_closure"] = closure()  # once per response, not per row
+        if self.context["_kii_closure"] is None or obj.status != "COMPLETED":
+            return False
+        return after_target(obj)
 
     def _is_list_context(self) -> bool:
         # build_kii_coding_url() calls has_given_consent(), which always

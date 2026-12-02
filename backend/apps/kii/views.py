@@ -240,7 +240,12 @@ class KIIInvitationIssueView(APIView):
         channel = request.data.get("channel", "WHATSAPP")
         record = _visible_record_or_404(request, kii_id=kii_id)
 
-        raw_token, raw_code, token = issue_kii_invitation(record, channel=channel, issued_by=request.user)
+        from .closure import KIIRecruitmentClosed
+
+        try:
+            raw_token, raw_code, token = issue_kii_invitation(record, channel=channel, issued_by=request.user)
+        except KIIRecruitmentClosed as exc:
+            return _error("kii_closed", str(exc), 409)
 
         link = f"{portal_base(request.data.get('link_base'))}/ki/{raw_token}"
         who = kii_recipients(record)

@@ -104,10 +104,15 @@ def refresh() -> dict:
     for s in QUANSubmission.objects.exclude(pk__in=overridden_q).select_related("sample_case__found_by", "ra"):
         jobs.append(({"quan_submission": s}, {"study": Study.QUAN, "sample_case": s.sample_case, "submitted_at": s.submitted_at,
                      **_decide(administered_by=s.ra, sample_case=s.sample_case, submitted_at=s.submitted_at)}))
+    from apps.kii.closure import after_target
+
     for r in KIIRecord.objects.filter(status=KIIStatus.COMPLETED).exclude(pk__in=overridden_k).select_related("interviewer", "found_by"):
         at = _kii_submitted_at(r)
-        jobs.append(({"kii_record": r}, {"study": Study.KII, "sample_case": None, "submitted_at": at,
-                     **_decide(administered_by=r.interviewer, kii_record=r, submitted_at=at)}))
+        decided = _decide(administered_by=r.interviewer, kii_record=r, submitted_at=at)
+        if after_target(r, at):  # KIIs were closed when it arrived: no RA is credited (PI, 2 Dec 2026)
+            decided = {"ra": None, "kind": CreditKind.UNCREDITED, "evidence": "Submitted after the KII target was reached",
+                       "evidence_at": None}
+        jobs.append(({"kii_record": r}, {"study": Study.KII, "sample_case": None, "submitted_at": at, **decided}))
     for key, values in jobs:
         credit = SubmissionCredit.objects.filter(**key).first()
         values["amount_usd"] = amount_for(values["kind"], getattr(values["ra"], "pk", None), credit.amount_usd if credit else None,

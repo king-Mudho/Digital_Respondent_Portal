@@ -25,6 +25,7 @@ from django.db.models import Case, Exists, IntegerField, OuterRef, Q, Value, Whe
 from django.utils import timezone
 
 from apps.audit.utils import log_action
+from apps.kii.closure import KIIRecruitmentClosed
 from apps.invitations import batch as main
 from apps.invitations.batch import BatchError, NothingSent
 from apps.invitations.messages import portal_base
@@ -287,7 +288,7 @@ def run_batch(batch) -> None:
                 batch.sent += 1
                 detail = sent["sent_to"] + (f" (not sent: {'; '.join(sent['problems'])})" if sent["problems"] else "")
                 results.append({"kii_id": record.kii_id, "outcome": "sent", "detail": detail[:300]})
-            except KIIInvitationSendError as exc:
+            except (KIIInvitationSendError, KIIRecruitmentClosed) as exc:
                 batch.skipped += 1
                 results.append({"kii_id": record.kii_id, "outcome": "skipped", "detail": str(exc)[:200]})
             except Exception as exc:  # no channel got through: nothing was kept for this record

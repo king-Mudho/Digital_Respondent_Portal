@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { CreditList } from "@/components/admin/CreditList";
+import { KiiClosedNotice } from "@/components/admin/KiiClosedNotice";
 import { PausedList } from "@/components/admin/PausedRAs";
 import { Card } from "@/components/ui/card";
 import { adminFetch } from "@/lib/api/admin";
@@ -49,6 +50,8 @@ function MyWorkView() {
         <h2 className="text-xl font-semibold">My work</h2>
         <p className="text-sm text-text-muted">{data.name} · the people assigned to you and the forms credited to you.</p>
       </div>
+
+      <KiiClosedNotice closed={data.kii_closed} />
 
       <Card className="space-y-1 border-success">
         <p className="text-xs uppercase tracking-wide text-text-muted">Commission earned</p>

@@ -19,7 +19,8 @@ from apps.costs.models import CostEvent
 from apps.evidence.models import DocumentQAStatus, DocumentRecord
 from apps.experts.services import completed_count as expert_completed
 from apps.invitations.models import InvitationToken, TokenStatus
-from apps.kii.models import KIIRecord, KIIStatus
+from apps.kii.closure import is_closed as kii_is_closed
+from apps.kii.models import KIIQAStatus, KIIRecord, KIIStatus
 from apps.kobo.models import QAStatus as SubmissionQAStatus
 from apps.kobo.models import QUANSubmission
 from apps.kobo.pilot import counts as pilot_counts
@@ -27,7 +28,6 @@ from apps.qa.models import QAEvent
 from apps.sampling.models import SampleCase, SampleType
 
 MAIN_TARGET = 400
-KII_TARGET = 60
 
 # InvitationToken.status is a monotonically-advancing funnel field (see
 # apps.invitations.services.advance_token_status) -- a token currently at
@@ -52,7 +52,14 @@ class ExecutiveDashboardView(APIView):
 
     def get(self, request):
         quan_completed = QUANSubmission.objects.filter(qa_status=SubmissionQAStatus.QA_PASSED).count()
-        kii_completed = KIIRecord.objects.filter(status=KIIStatus.COMPLETED).count()
+        # Counted like questionnaires: interviews that passed QA, before KIIs closed (PI, 2 Dec 2026). Until then it
+        # counted every COMPLETED record, so a rejected or queried interview still filled the target.
+        from apps.kii.closure import after_target
+
+        passed = KIIRecord.objects.filter(status=KIIStatus.COMPLETED, qa_status=KIIQAStatus.QA_PASSED)
+        late = [r for r in KIIRecord.objects.filter(status=KIIStatus.COMPLETED) if after_target(r)]
+        late_ids = {r.pk for r in late}
+        kii_completed = passed.exclude(pk__in=late_ids).count()
         documents_coded = DocumentRecord.objects.filter(qa_status=DocumentQAStatus.INCLUDED).count()
         pilot = pilot_counts()
         days_remaining = (settings.DATA_LOCK_DATE - date.today()).days
@@ -69,7 +76,9 @@ class ExecutiveDashboardView(APIView):
             "quan_completed": quan_completed,
             "quan_target": MAIN_TARGET,
             "kii_completed": kii_completed,
-            "kii_target": KII_TARGET,
+            "kii_target": settings.KII_TARGET,
+            "kii_after_target": len(late_ids),
+            "kii_closed": kii_is_closed(),
             "documents_coded": documents_coded,
             "documents_target": settings.DOCUMENT_TARGET,
             # The ZAS 2026 pilot strand, shown beside the main study's figures, never inside them (2026-11-08).
@@ -173,7 +182,7 @@ class KIIDocumentDashboardView(APIView):
 
         return Response({
             "kii_completed": kii_by_status.get(KIIStatus.COMPLETED, 0),
-            "kii_target": KII_TARGET,
+            "kii_target": settings.KII_TARGET,
             "kii_by_status": kii_by_status,
             "kii_by_stakeholder_category": kii_by_category,
             "documents_by_type": documents_by_type,

@@ -185,3 +185,19 @@ class KIIInvitationToken(models.Model):
 
     def __str__(self):
         return f"KIIInvitationToken({self.kii_record_id}, {self.status})"
+
+
+class KIIRecruitmentClosure(models.Model):
+    """The moment the KII target was reached (PI, 2 Dec 2026). At most one row; its existence means KII recruitment is
+    closed: no new informant is introduced or given a link, the open KII records leave the RAs' lists, and a KII Guide
+    that arrives afterwards still counts as an interview but is marked "submitted after the target was reached" and
+    credited to no RA (apps/kii/closure.py)."""
+
+    closed_at = models.DateTimeField()
+    target = models.PositiveIntegerField()
+    passed_at_close = models.PositiveIntegerField()
+    unassigned = models.PositiveIntegerField(default=0)
+    closed_by = models.ForeignKey("accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    def __str__(self):
+        return f"KII recruitment closed {self.closed_at:%Y-%m-%d} ({self.passed_at_close}/{self.target})"

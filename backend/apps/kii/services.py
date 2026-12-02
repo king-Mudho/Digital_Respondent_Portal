@@ -190,6 +190,10 @@ def record_kii_qa(record: KIIRecord, qa_status: str, *, note: str = "", user) ->
     record.save(update_fields=["qa_status", "qa_note", "qa_by", "qa_at", "updated_at"])
     log_action("kii.qa_decided", record, {"kii_id": record.kii_id, "from": before, "to": qa_status, "note": note},
                user=user)
+    if qa_status == KIIQAStatus.QA_PASSED:  # the pass that reaches the target closes KII recruitment (PI, 2 Dec 2026)
+        from .closure import close_if_target_reached
+
+        close_if_target_reached(user=user)
     return record
 
 
@@ -342,7 +346,14 @@ def issue_kii_invitation(
     still-open prior token for the same record. Returns (raw_token,
     raw_manual_code, KIIInvitationToken) -- the raw values exist only in this
     return value and the message sent to the informant; never store or log
-    them."""
+    them.
+
+    Once KII recruitment has closed (apps/kii/closure.py, PI 2 Dec 2026) an informant who has never had a link is not
+    given one; one who already had a link may be sent a fresh one, so they can still finish."""
+    from .closure import KIIRecruitmentClosed, had_a_link, is_closed
+
+    if is_closed() and not had_a_link(kii_record):
+        raise KIIRecruitmentClosed()
     KIIInvitationToken.objects.filter(
         kii_record=kii_record,
         status__in=[

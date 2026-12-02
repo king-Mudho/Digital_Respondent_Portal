@@ -45,7 +45,6 @@ from apps.sampling.models import (
 )
 
 MAIN_TARGET = 400
-KII_TARGET = 60
 RANGES = {"7": 7, "30": 30, "90": 90, "all": None}
 CACHE_SECONDS = 60
 
@@ -240,7 +239,7 @@ def build_report(range_key: str = "30") -> dict:
                 consent_type=ConsentType.PARTICIPATION, decision=ConsentDecision.WITHDRAWN).values("sample_case").distinct().count(),
             "reserves_activated": SampleCase.objects.filter(sample_type=SampleType.RESERVE, status=ReserveStatus.ACTIVATED).count(),
             "kii_completed": kii_counts.get(KIIStatus.COMPLETED, 0),
-            "kii_target": KII_TARGET,
+            "kii_target": settings.KII_TARGET,
             "documents_included": doc_counts.get(DocumentQAStatus.INCLUDED, 0),
             "documents_target": settings.DOCUMENT_TARGET,
             # The ZAS 2026 pilot strand, beside the main study's figures (2026-11-08).

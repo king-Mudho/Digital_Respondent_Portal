@@ -71,6 +71,11 @@ def assign_on_link(subject, *, issued_by=None) -> bool:
     if current is not None and current.is_active and getattr(current.role, "name", "") == TELEPHONE_RA:
         return False
     kii = hasattr(subject, "kii_id")
+    if kii:
+        from apps.kii.closure import is_closed
+
+        if is_closed():  # KIIs are closed: the RAs work on Main-400 only (PI, 2 Dec 2026)
+            return False
     ra = new_link_assignee(kii=kii)
     if ra is None:
         return False

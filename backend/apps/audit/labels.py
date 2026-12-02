@@ -105,6 +105,7 @@ ACTION_LABELS: dict[str, str] = {
     "ra.administered": "RA filled in the form with the respondent (questionnaire or KII)",
     "ra.assigned": "Work assigned to a research assistant",
     "kii.qa_decided": "KII quality check recorded",
+    "kii.target_reached": "KII target reached: key informant interviews closed",
     "kii.shared_link_flagged": "KII link used by more than one organisation (flagged)",
     "ra.finder_recorded": "Research assistant recorded as having found a respondent",
     "ra.pay_sheet_downloaded": "Research assistants' completions downloaded as a pay sheet (CSV)",
