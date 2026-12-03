@@ -178,6 +178,7 @@ ACTION_LABELS: dict[str, str] = {
     "sampling.status_reset_fresh_start": "Case returned to S03 for a fresh start (new outreach line)",
     "sampling.status_reset_after_referral": "Case returned to S03: said no but passed us to someone else",
     "sampling.status_reset_new_contact": "Case returned to S03: reopened with a new contact an RA found",
+    "sampling.status_reset_coverage_gap": "Case returned to S03: reopened to cover an empty stratum",
 }
 
 # Keys checked in this order for the one-line "detail" summary; the first match found wins, then any
