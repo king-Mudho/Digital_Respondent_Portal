@@ -47,6 +47,32 @@ _OPENED_OR_LATER = [
 ]
 
 
+COVERAGE_GAPS_SHOWN = 10
+
+
+def coverage_gaps(limit=COVERAGE_GAPS_SHOWN):
+    """The strata furthest from being covered: fewest questionnaires passed QA, then fewest cases still open to work,
+    then fewest registered. Counted over Main cases and activated Reserves, as fieldwork is. Until 3 Dec 2026 this
+    ranked strata by how many Main cases were registered, so a stratum already completed showed as a gap while 75
+    strata with no completion went unlisted. Returns (rows, number of strata with no completion)."""
+    from apps.ra.views import open_main_work
+
+    cases = (SampleCase.objects.filter(Q(sample_type=SampleType.MAIN) | Q(sample_type=SampleType.RESERVE, status="ACTIVATED"))
+             .exclude(metadata__has_key="duplicate_of").select_related("stratum"))
+    passed = set(QUANSubmission.objects.filter(qa_status=SubmissionQAStatus.QA_PASSED).values_list("sample_case_id", flat=True))
+    open_ids = set(open_main_work().values_list("pk", flat=True))
+    strata = {}
+    for c in cases:
+        s = c.stratum
+        row = strata.setdefault(s.code, {"province": s.province, "actor_family": s.actor_family, "size_class": s.size_class,
+                                         "completed": 0, "open": 0, "registered": 0})
+        row["registered"] += 1
+        row["completed"] += c.pk in passed
+        row["open"] += c.pk in open_ids
+    ranked = sorted(strata.items(), key=lambda kv: (kv[1]["completed"], kv[1]["open"], kv[1]["registered"], kv[0]))
+    return [row for _, row in ranked[:limit]], sum(1 for row in strata.values() if not row["completed"])
+
+
 class ExecutiveDashboardView(APIView):
     permission_classes = [IsAnalystOrAdmin]
 
@@ -65,12 +91,7 @@ class ExecutiveDashboardView(APIView):
         days_remaining = (settings.DATA_LOCK_DATE - date.today()).days
         total_cost = CostEvent.objects.aggregate(total=Sum("amount"))["total"] or 0
 
-        gaps = list(
-            SampleCase.objects.filter(sample_type=SampleType.MAIN)
-            .values("stratum__province", "stratum__actor_family", "stratum__size_class")
-            .annotate(count=Count("id"))
-            .order_by("count")[:5]
-        )
+        gaps, without_completion = coverage_gaps()
 
         return Response({
             "quan_completed": quan_completed,
@@ -89,6 +110,7 @@ class ExecutiveDashboardView(APIView):
             "data_lock_date": settings.DATA_LOCK_DATE.isoformat(),
             "fieldwork_expenditure_to_date": str(total_cost),
             "highest_risk_coverage_gaps": gaps,
+            "strata_without_completion": without_completion,
         })
 
 

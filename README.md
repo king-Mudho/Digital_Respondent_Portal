@@ -919,6 +919,19 @@ works):
 
 ## Notable fixes
 
+### Coverage gaps rank strata by completions, not by registered cases (PI, 3 Dec 2026)
+
+The Executive dashboard's "Highest-risk coverage gaps" panel listed the five strata with the fewest *registered* Main
+cases, under a "Count" column. 63 of the 136 strata tie at one registered case, so the five shown were an arbitrary
+pick from that tie. Four of them had already completed a questionnaire, and the 75 strata with no completion went
+unlisted. It went unnoticed because the panel's heading said "lowest-filled", and the raw count looked like a fill.
+
+`apps.dashboards.views.coverage_gaps()` now counts Main cases and activated Reserves per stratum, as fieldwork does.
+It ranks them by questionnaires passed QA, then by cases still open to work, then by cases registered. A stratum with
+no completion and nothing open comes first. The panel shows ten rows with Completed, Open and Registered columns, plus
+the number of strata with no completion yet. `test_coverage_gaps_rank_strata_by_completions_not_registrations` fails on
+the old ranking.
+
 ### KII recruitment closes by itself at the target; later interviews count apart and earn no RA (PI, 2 Dec 2026)
 
 With the KII target in sight the PI wanted the RAs' effort moved to the Main-400 questionnaires. `apps/kii/closure.py`

@@ -163,3 +163,43 @@ def test_the_data_lock_date_is_15_january_2027_by_default():
     from django.conf import settings as live
 
     assert live.DATA_LOCK_DATE.isoformat() == "2027-01-15"
+
+
+def test_coverage_gaps_rank_strata_by_completions_not_registrations(auth_client):
+    """PI, 3 Dec 2026: the panel listed the strata with the fewest *registered* Main cases, so four strata that had
+    already completed showed as the highest-risk gaps while 75 with no completion went unlisted. It now ranks by
+    questionnaires passed QA, then by cases still open to work: a stratum with no completion and nothing open is the
+    worst, ahead of one with no completion but work in hand, ahead of one already covered however few cases it has."""
+    from django.utils import timezone
+
+    from apps.kobo.models import AdministrationMode, QAStatus, QUANSubmission
+    from apps.sampling.models import ActorFamily, Province, SampleType, SizeClass, StratumDefinition
+    from apps.sampling.services import create_organisation, create_sample_case
+
+    def stratum(code, province):
+        return StratumDefinition.objects.create(code=code, province=province, actor_family=ActorFamily.PRODUCER_PRIMARY,
+                                                size_class=SizeClass.SME, target_count=10)
+
+    def case(st, n, workflow=None):
+        org = create_organisation(province=st.province, name=f"Org {st.code} {n}", district="X", entity_type="SME",
+                                  actor_family=st.actor_family, value_chain="Poultry", size_class=st.size_class)
+        c = create_sample_case(organisation=org, stratum=st, sample_type=SampleType.MAIN, year=2026)
+        if workflow:
+            c.workflow_status = workflow
+            c.save(update_fields=["workflow_status"])
+        return c
+
+    covered, in_hand, stranded = stratum("COVERED", Province.HARARE), stratum("IN-HAND", Province.MIDLANDS), stratum("STRANDED", Province.BULAWAYO)
+    done = case(covered, 1, "S10")  # one case, completed: the old ranking put this first
+    QUANSubmission.objects.create(sample_case=done, kobo_submission_uuid="gap-1", administration_mode=AdministrationMode.WEB_SELF,
+                                  submitted_at=timezone.now(), qa_status=QAStatus.QA_PASSED)
+    for n in range(3):
+        case(in_hand, n, "S03")  # three open, none completed
+    for n in range(2):
+        case(stranded, n, "S13")  # two closed as nonresponse, none completed, nothing open
+
+    body = auth_client.get("/api/v1/dashboards/executive/").json()
+    rows = body["highest_risk_coverage_gaps"]
+    assert [(r["province"], r["completed"], r["open"], r["registered"]) for r in rows] == [
+        ("BULAWAYO", 0, 0, 2), ("MIDLANDS", 0, 3, 3), ("HARARE", 1, 0, 1)]
+    assert body["strata_without_completion"] == 2

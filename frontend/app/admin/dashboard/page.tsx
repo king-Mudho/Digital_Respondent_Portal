@@ -40,7 +40,11 @@ interface ExecutiveDashboard {
   /** ISO date from settings.DATA_LOCK_DATE: the label is never a second hardcoded copy. */
   data_lock_date?: string;
   fieldwork_expenditure_to_date: string;
-  highest_risk_coverage_gaps: Array<Record<string, unknown>>;
+  highest_risk_coverage_gaps: Array<{
+    province: string; actor_family: string; size_class: string;
+    completed: number; open: number; registered: number;
+  }>;
+  strata_without_completion: number;
 }
 
 export default function ExecutiveDashboardPage() {
@@ -101,7 +105,11 @@ export default function ExecutiveDashboardPage() {
             value={`$${data.fieldwork_expenditure_to_date}`}
           />
           <Card>
-            <h3 className="font-medium mb-2">Highest-risk coverage gaps (lowest-filled strata)</h3>
+            <h3 className="font-medium mb-1">Highest-risk coverage gaps (lowest-filled strata)</h3>
+            <p className="text-sm text-text-muted mb-2">
+              Strata with the fewest questionnaires passed QA, then the fewest cases still open to work.{" "}
+              {data.strata_without_completion} strata have no completed questionnaire yet.
+            </p>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
@@ -109,16 +117,20 @@ export default function ExecutiveDashboardPage() {
                     <th className="py-1 pr-4">Province</th>
                     <th className="py-1 pr-4">Actor family</th>
                     <th className="py-1 pr-4">Size class</th>
-                    <th className="py-1">Count</th>
+                    <th className="py-1 pr-4">Completed</th>
+                    <th className="py-1 pr-4">Open</th>
+                    <th className="py-1">Registered</th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.highest_risk_coverage_gaps.map((gap, i) => (
                     <tr key={i} className="border-t border-border">
-                      <td className="py-1 pr-4">{String(gap.stratum__province ?? "-")}</td>
-                      <td className="py-1 pr-4">{String(gap.stratum__actor_family ?? "-")}</td>
-                      <td className="py-1 pr-4">{String(gap.stratum__size_class ?? "-")}</td>
-                      <td className="py-1">{String(gap.count ?? "-")}</td>
+                      <td className="py-1 pr-4">{gap.province}</td>
+                      <td className="py-1 pr-4">{gap.actor_family}</td>
+                      <td className="py-1 pr-4">{gap.size_class}</td>
+                      <td className="py-1 pr-4">{gap.completed}</td>
+                      <td className={`py-1 pr-4 ${gap.open === 0 ? "text-danger font-medium" : ""}`}>{gap.open}</td>
+                      <td className="py-1">{gap.registered}</td>
                     </tr>
                   ))}
                 </tbody>
