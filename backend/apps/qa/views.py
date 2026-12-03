@@ -36,7 +36,7 @@ class QAQueueView(ListAPIView):
     def get_queryset(self):
         return QUANSubmission.objects.filter(
             qa_status__in=[QAStatus.PENDING, QAStatus.QUERY]
-        ).select_related("sample_case").order_by("submitted_at")
+        ).select_related("sample_case").prefetch_related("qa_events").order_by("submitted_at")
 
 
 class QAExceptionQueueView(ListAPIView):

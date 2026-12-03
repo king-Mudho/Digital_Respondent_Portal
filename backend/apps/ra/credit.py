@@ -101,9 +101,17 @@ def refresh() -> dict:
     overridden_q = set(SubmissionCredit.objects.exclude(overridden_at=None).exclude(quan_submission=None).values_list("quan_submission_id", flat=True))
     overridden_k = set(SubmissionCredit.objects.exclude(overridden_at=None).exclude(kii_record=None).values_list("kii_record_id", flat=True))
     jobs = []
+    from apps.kobo.repeats import earlier_form
+
     for s in QUANSubmission.objects.exclude(pk__in=overridden_q).select_related("sample_case__found_by", "ra"):
+        decided = _decide(administered_by=s.ra, sample_case=s.sample_case, submitted_at=s.submitted_at)
+        first = earlier_form(s)
+        if first is not None:  # one organisation earns one credit; the first form has it (PI, 3 Dec 2026)
+            decided = {"ra": None, "kind": CreditKind.UNCREDITED, "evidence_at": None,
+                       "evidence": f"A second questionnaire for this organisation; the first, submitted {_when(first.submitted_at)}, "
+                                   "earns the credit"}
         jobs.append(({"quan_submission": s}, {"study": Study.QUAN, "sample_case": s.sample_case, "submitted_at": s.submitted_at,
-                     **_decide(administered_by=s.ra, sample_case=s.sample_case, submitted_at=s.submitted_at)}))
+                     **decided}))
     from apps.kii.closure import after_target
 
     for r in KIIRecord.objects.filter(status=KIIStatus.COMPLETED).exclude(pk__in=overridden_k).select_related("interviewer", "found_by"):

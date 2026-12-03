@@ -103,6 +103,7 @@ const RULE_LABELS: Record<string, string> = {
   hard_stop_missing_required_fields: "Required answers missing",
   max_missing_optional_fields_percent: "Too many optional answers missing",
   duplicate_master_id_window_hours: "Possible duplicate for the organisation",
+  repeat_for_organisation: "Second questionnaire for this organisation",
 };
 
 const shortDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });

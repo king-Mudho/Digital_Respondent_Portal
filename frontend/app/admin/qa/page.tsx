@@ -22,7 +22,17 @@ interface QueueSubmission {
   qa_status: string;
   submitted_at: string;
   completion_seconds: number | null;
+  flags: { rule: string; note: string }[];
 }
+
+const FLAG_LABELS: Record<string, string> = {
+  repeat_for_organisation: "Second questionnaire for this organisation",
+  duplicate_master_id_window_hours: "Possible duplicate for the organisation",
+  min_plausible_duration_seconds: "Completed implausibly fast",
+  max_plausible_duration_seconds: "Took implausibly long",
+  hard_stop_missing_required_fields: "Required answers missing",
+  max_missing_optional_fields_percent: "Too many optional answers missing",
+};
 
 interface ReconciliationStatus {
   id: number;
@@ -177,6 +187,16 @@ export default function QAQueuePage() {
                   {submission.qa_status}
                 </span>
               </div>
+              {submission.flags?.length > 0 && (
+                <ul className="space-y-1 text-sm">
+                  {submission.flags.map((flag, i) => (
+                    <li key={i} className={flag.rule === "repeat_for_organisation" ? "text-danger" : "text-text-muted"}>
+                      <span className="font-medium">{FLAG_LABELS[flag.rule] ?? flag.rule}</span>
+                      {flag.note && !flag.note.startsWith("Automated QA flag") ? `: ${flag.note}` : ""}
+                    </li>
+                  ))}
+                </ul>
+              )}
               <WriteOnly note="Read-only role — QA decisions are recorded by the QUAN QA RA, Field Coordinator or PI.">
                 <textarea
                   placeholder="Note (required)"

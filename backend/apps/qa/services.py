@@ -107,6 +107,19 @@ def evaluate_submission(submission: QUANSubmission) -> list[tuple[str, bool]]:
         if missing_pct > max_missing_pct:
             triggered.append(("max_missing_optional_fields_percent", False))
 
+    # A second form for the same organisation, at any distance in time (PI, 3 Dec 2026). The window rule below only
+    # looked 24 hours back and its note did not say what it had found, so repeats were passed as ordinary forms.
+    from apps.kobo.repeats import earlier_form
+
+    notes = {}
+    first = earlier_form(submission)
+    if first is not None:
+        triggered.append(("repeat_for_organisation", False))
+        notes["repeat_for_organisation"] = (
+            f"Second questionnaire for {submission.sample_case.sample_id}: a form was already submitted "
+            f"{timezone.localtime(first.submitted_at):%d %b %Y %H:%M} ({first.get_qa_status_display()}). Pass it only if a "
+            "different person genuinely answered; either way it earns no RA credit and is not counted toward the target.")
+
     window_hours = thresholds.get("duplicate_master_id_window_hours")
     if window_hours is not None:
         window_start = submission.submitted_at - timedelta(hours=window_hours)
@@ -134,7 +147,7 @@ def evaluate_submission(submission: QUANSubmission) -> list[tuple[str, bool]]:
             rule_triggered=rule_code,
             decision=QADecision.QUERY,
             reviewer=None,
-            note=f"Automated QA flag ({'hard stop' if is_hard_stop else 'soft flag'}).",
+            note=notes.get(rule_code) or f"Automated QA flag ({'hard stop' if is_hard_stop else 'soft flag'}).",
         )
 
     if triggered:

@@ -77,7 +77,11 @@ class ExecutiveDashboardView(APIView):
     permission_classes = [IsAnalystOrAdmin]
 
     def get(self, request):
-        quan_completed = QUANSubmission.objects.filter(qa_status=SubmissionQAStatus.QA_PASSED).count()
+        # Organisations, not forms (PI, 3 Dec 2026): a repeat form for a case already counted is shown apart.
+        from apps.kobo.repeats import completed_case_count, extra_passed_forms
+
+        quan_completed = completed_case_count()
+        quan_extra_forms = extra_passed_forms()
         # Counted like questionnaires: interviews that passed QA, before KIIs closed (PI, 2 Dec 2026). Until then it
         # counted every COMPLETED record, so a rejected or queried interview still filled the target.
         from apps.kii.closure import after_target
@@ -95,6 +99,7 @@ class ExecutiveDashboardView(APIView):
 
         return Response({
             "quan_completed": quan_completed,
+            "quan_extra_forms": quan_extra_forms,
             "quan_target": MAIN_TARGET,
             "kii_completed": kii_completed,
             "kii_target": settings.KII_TARGET,
@@ -225,7 +230,9 @@ class CostDashboardView(APIView):
         by_category = [{**row, "label": labels.get(row["category"], row["category"])} for row in
                        CostEvent.objects.values("category").annotate(total=Sum("amount"), count=Count("id")).order_by("-total")]
         total_cost = CostEvent.objects.aggregate(total=Sum("amount"))["total"] or 0
-        qa_passed_count = QUANSubmission.objects.filter(qa_status=SubmissionQAStatus.QA_PASSED).count()
+        from apps.kobo.repeats import completed_case_count
+
+        qa_passed_count = completed_case_count()  # per organisation completed, not per form (3 Dec 2026)
         kii_completed_count = KIIRecord.objects.filter(status=KIIStatus.COMPLETED).count()
 
         cost_per_qa_passed = float(total_cost) / qa_passed_count if qa_passed_count else None

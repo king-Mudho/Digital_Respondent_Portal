@@ -7,13 +7,20 @@ from .models import QAEvent
 
 class QAQueueSubmissionSerializer(serializers.ModelSerializer):
     sample_id = serializers.CharField(source="sample_case.sample_id", read_only=True)
+    # Why the form is queried. Until 3 Dec 2026 the queue showed only the status, so a reviewer passing a "Query"
+    # could not see it was a second form for an organisation already completed.
+    flags = serializers.SerializerMethodField()
 
     class Meta:
         model = QUANSubmission
         fields = [
             "id", "sample_id", "kobo_submission_uuid", "administration_mode",
-            "qa_status", "submitted_at", "last_edited_at", "completion_seconds",
+            "qa_status", "submitted_at", "last_edited_at", "completion_seconds", "flags",
         ]
+
+    def get_flags(self, obj):
+        return [{"rule": e.rule_triggered, "note": e.note}
+                for e in obj.qa_events.all() if e.reviewer_id is None and e.rule_triggered]
 
 
 class QAEventSerializer(serializers.ModelSerializer):

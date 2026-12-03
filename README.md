@@ -919,6 +919,27 @@ works):
 
 ## Notable fixes
 
+### One organisation, one questionnaire: counted, credited and queried once (PI, 3 Dec 2026)
+
+On 3 Dec 2026, 116 passed questionnaires covered only 109 organisations. The Executive dashboard counted forms toward
+the 400 target, and Rumbidzai and Ishe were each credited twice for one organisation on the same day. The automated
+duplicate rule had flagged every one of those repeats as a Query. They were passed anyway, because the QA queue card
+showed only the status, never the flag behind it. The rule also looked back only 24 hours, so a repeat days later went
+unflagged.
+
+`apps/kobo/repeats.py` now defines a case's first form: the earliest one not rejected.
+- **Dashboard:** "QUAN completed" counts organisations with a passed form, and shows extra forms apart as
+  `quan_extra_forms`. Cost per completion uses the same count.
+- **Credit:** a later form for the same case is uncredited, with the reason as evidence. If the first is rejected, the
+  next form takes its place. A PI override still stands.
+- **QA:** automated QA adds `repeat_for_organisation` at any distance in time, with a note naming the case and the
+  earlier form.
+- **QA queue:** each card now lists its flags.
+
+Before deploy, the one existing credit the rule would have changed (Taxas Chickens, kept by the PI on 26 Nov) was
+recorded as a PI override. `tests/test_one_form_per_organisation.py` covers each rule, and each test fails with its
+rule removed.
+
 ### Coverage gaps rank strata by completions, not by registered cases (PI, 3 Dec 2026)
 
 The Executive dashboard's "Highest-risk coverage gaps" panel listed the five strata with the fewest *registered* Main

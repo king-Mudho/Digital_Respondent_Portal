@@ -21,6 +21,7 @@ const SUB_DASHBOARDS = [
 
 interface ExecutiveDashboard {
   quan_completed: number;
+  quan_extra_forms: number;
   quan_target: number;
   kii_completed: number;
   /** KII Guides that arrived after the KII target was reached (2 Dec 2026): shown beside, never inside. */
@@ -86,7 +87,10 @@ export default function ExecutiveDashboardPage() {
                 sublabel={
                   [count.split, label === "KII completed" && data.kii_closed
                     ? `passed QA · closed${data.kii_after_target ? ` · +${data.kii_after_target} after the target` : ""}`
-                    : label === "KII completed" ? "passed QA" : ""]
+                    : label === "KII completed" ? "passed QA"
+                    : label === "QUAN completed"
+                      ? `organisations passed QA${data.quan_extra_forms ? ` · +${data.quan_extra_forms} extra forms not counted` : ""}`
+                      : ""]
                     .filter(Boolean).join(" · ") || undefined
                 }
               />
