@@ -8,6 +8,7 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.audit.utils import log_action
@@ -98,8 +99,10 @@ def refresh() -> dict:
     from apps.kobo.models import QUANSubmission
 
     created = updated = 0
-    overridden_q = set(SubmissionCredit.objects.exclude(overridden_at=None).exclude(quan_submission=None).values_list("quan_submission_id", flat=True))
-    overridden_k = set(SubmissionCredit.objects.exclude(overridden_at=None).exclude(kii_record=None).values_list("kii_record_id", flat=True))
+    # An overridden credit is the PI's; a paid one is settled (PI, 4 Dec 2026). Neither is recomputed.
+    fixed = SubmissionCredit.objects.filter(Q(overridden_at__isnull=False) | Q(payment__isnull=False))
+    overridden_q = set(fixed.exclude(quan_submission=None).values_list("quan_submission_id", flat=True))
+    overridden_k = set(fixed.exclude(kii_record=None).values_list("kii_record_id", flat=True))
     jobs = []
     from apps.kobo.repeats import earlier_form
 
@@ -140,7 +143,7 @@ def refresh() -> dict:
                 log_action("ra_credit.changed", credit, {"study": credit.study, "kind": credit.kind,
                                                          "ra": credit.ra.username if credit.ra_id else None}, user=None)
     # An overridden credit keeps the PI's RA and kind, but is still paid only once its questionnaire passes QA.
-    for credit in SubmissionCredit.objects.exclude(overridden_at=None).select_related("quan_submission", "kii_record"):
+    for credit in SubmissionCredit.objects.exclude(overridden_at=None).filter(payment=None).select_related("quan_submission", "kii_record"):
         amount = amount_for(credit.kind, credit.ra_id, credit.amount_usd,
                             is_payable=payable(credit.quan_submission, credit.kii_record))
         if amount != credit.amount_usd:
@@ -152,6 +155,8 @@ def refresh() -> dict:
 
 def override(credit: SubmissionCredit, *, ra, kind: str, reason: str, user) -> SubmissionCredit:
     """The PI settles a credit by hand (a disputed or mis-recorded one), with a reason. Audited; never recomputed."""
+    if credit.payment_id is not None:
+        raise ValueError(f"This credit was paid on {credit.payment.paid_on:%d %b %Y}; a paid credit cannot be changed.")
     reason = (reason or "").strip()[:300]
     if not reason:
         raise ValueError("Write why this credit is changed.")
@@ -177,11 +182,13 @@ def summary(credits) -> list[dict]:
         row = rows.setdefault(c.ra_id, {"ra_id": c.ra_id, "username": c.ra.username, "name": c.ra.get_full_name() or c.ra.username,
                                         "role": getattr(c.ra.role, "name", ""), "quan_administered": 0, "quan_assisted": 0,
                                         "kii_administered": 0, "kii_assisted": 0, "quan_qa_passed": 0, "total": 0,
-                                        "earned_usd": Decimal("0.00"), "awaiting_qa": 0})
+                                        "earned_usd": Decimal("0.00"), "paid_usd": Decimal("0.00"), "owed_usd": Decimal("0.00"),
+                                        "awaiting_qa": 0})
         key = f"{c.study.lower()}_{'administered' if c.kind == CreditKind.ADMINISTERED else 'assisted'}"
         row[key] += 1
         row["total"] += 1
         row["earned_usd"] += c.amount_usd
+        row["paid_usd" if c.payment_id else "owed_usd"] += c.amount_usd
         if c.study == Study.QUAN and c.quan_submission and c.quan_submission.qa_status == "QA_PASSED":
             row["quan_qa_passed"] += 1
         elif c.study == Study.QUAN and c.quan_submission and c.quan_submission.qa_status in ("PENDING", "QUERY"):
@@ -189,5 +196,6 @@ def summary(credits) -> list[dict]:
         elif c.study == Study.KII and c.kii_record and c.kii_record.qa_status in ("PENDING", "QUERY"):
             row["awaiting_qa"] += 1
     for row in rows.values():
-        row["earned_usd"] = float(row["earned_usd"])
+        for key in ("earned_usd", "paid_usd", "owed_usd"):
+            row[key] = float(row[key])
     return sorted(rows.values(), key=lambda r: (-r["total"], r["name"]))

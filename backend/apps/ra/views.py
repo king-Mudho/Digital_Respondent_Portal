@@ -12,8 +12,9 @@ from api.permissions import CanManageRATeam, CanUseCalls, CanViewOwnRAWork
 from apps.audit.utils import log_action
 
 from . import credit as credits
+from . import payments as ra_payments
 from .administer import AdministerError, administer_kii, administer_main
-from .models import CreditKind, Study, SubmissionCredit
+from .models import CreditKind, RAPayment, Study, SubmissionCredit
 from .roles import RA_ROLES, TELEPHONE_RA
 
 
@@ -68,12 +69,15 @@ def _credit_row(c: SubmissionCredit) -> dict:
         "evidence": c.evidence, "qa_status": qa, "overridden": c.overridden_at is not None, "override_reason": c.override_reason,
         "overridden_by": c.overridden_by.username if c.overridden_by_id else "",
         "amount_usd": float(c.amount_usd),
+        # Paid (settled in a payment, with its date) or owed (an amount, no payment yet) -- PI, 4 Dec 2026.
+        "paid_on": c.payment.paid_on.isoformat() if c.payment_id else None,
+        "owed": c.payment_id is None and c.amount_usd > 0,
     }
 
 
 def _credits_qs():
     return SubmissionCredit.objects.select_related("ra__role", "sample_case__organisation", "kii_record", "quan_submission",
-                                                    "overridden_by")
+                                                    "overridden_by", "payment")
 
 
 def _workload(user) -> dict:
@@ -114,6 +118,7 @@ class MyWorkView(APIView):
         from apps.kii.closure import status as kii_closed
 
         body["kii_closed"] = kii_closed()  # KIIs closed at the target: the notice every RA sees (PI, 2 Dec 2026)
+        body["progress"] = ra_payments.progress(ra=request.user)  # their own week and day against the targets (4 Dec 2026)
         return Response(body)
 
 
@@ -135,12 +140,13 @@ class TeamView(APIView):
             writer = csv.writer(response)
             writer.writerow(["Submitted", "Study", "Case / KII", "Organisation", "Research assistant", "Credit", "Evidence",
                              "QA status", "Changed by PI",
-                             "Commission (US$)"])
+                             "Commission (US$)", "Paid on"])
             for c in period:
                 row = _credit_row(c)
                 writer.writerow([timezone.localtime(c.submitted_at).strftime("%Y-%m-%d %H:%M"), row["study_label"], row["ref"],
                                  row["organisation"], row["ra_name"] or "-", row["kind_label"], row["evidence"], row["qa_status"],
-                                 row["override_reason"], f"{c.amount_usd:.2f}"])
+                                 row["override_reason"], f"{c.amount_usd:.2f}",
+                                 row["paid_on"] or ("owed" if row["owed"] else "")])
             log_action("ra.pay_sheet_downloaded", request.user, {"since": request.query_params.get("since"),
                                                                  "until": request.query_params.get("until")}, user=request.user)
             return response
@@ -150,7 +156,8 @@ class TeamView(APIView):
                  "role_label": u.role.get_name_display(), "workload": _workload(u),
                  "credits": summary.get(u.id, {"quan_administered": 0, "quan_assisted": 0, "kii_administered": 0,
                                                "kii_assisted": 0, "quan_qa_passed": 0, "total": 0,
-                                               "earned_usd": 0.0, "awaiting_qa": 0})} for u in ras]
+                                               "earned_usd": 0.0, "paid_usd": 0.0, "owed_usd": 0.0,
+                                               "awaiting_qa": 0})} for u in ras]
         paused = _paused_ras(summary)
         not_others = {u.id for u in ras} | {p["id"] for p in paused}
         others = [r for ra_id, r in summary.items() if ra_id not in not_others]  # e.g. the PI administered one
@@ -168,6 +175,12 @@ class TeamView(APIView):
             "assist_days": credits.settings.RA_ASSIST_CREDIT_DAYS,
             "commission_usd": float(credits.rate()),
             "earned_usd": float(sum((c.amount_usd for c in period), credits.Decimal("0.00"))),
+            "paid_usd": float(sum((c.amount_usd for c in period if c.payment_id), credits.Decimal("0.00"))),
+            "owed_usd": float(sum((c.amount_usd for c in period if not c.payment_id), credits.Decimal("0.00"))),
+            # Weekly and daily targets against what was done (PI, 4 Dec 2026), and the payments made.
+            "progress": ra_payments.progress(),
+            "payments": [_payment_row(p) for p in RAPayment.objects.select_related("ra")[:100]],
+            "can_record_payment": getattr(request.user.role, "name", "") == "PI_ADMIN",
             "can_override": getattr(request.user.role, "name", "") == "PI_ADMIN",
             # Deactivated RAs (PI, 25 Nov 2026): shown apart, in red, so the PI can see who is paused and reactivate them.
             "paused": paused,
@@ -384,6 +397,51 @@ class CreditOverrideView(APIView):
         except ValueError as exc:
             return _error("invalid_input", str(exc))
         return Response(_credit_row(credit))
+
+
+def _payment_row(p) -> dict:
+    return {"id": p.id, "ra": p.ra.username, "ra_name": p.ra.get_full_name() or p.ra.username, "paid_on": p.paid_on.isoformat(),
+            "amount_usd": float(p.amount_usd), "method": p.method, "paid_to_number": p.paid_to_number, "note": p.note,
+            "completions": p.credits.count()}
+
+
+class PaymentView(APIView):
+    """POST /api/v1/ra/payments/ {ra_id, paid_on, paid_to_number?, method?, note?, up_to?, preview?} -- the PI records
+    that an RA was paid for everything owed to them (submitted on or before up_to, if given). It is also recorded as a
+    study cost. With preview, says what would be paid and saves nothing."""
+
+    permission_classes = [CanManageRATeam]
+
+    def post(self, request):
+        from datetime import date
+
+        from apps.accounts.models import User
+
+        if getattr(request.user.role, "name", "") != "PI_ADMIN":
+            return _error("forbidden", "Only the PI records a payment.", 403)
+        ra = User.objects.filter(pk=request.data.get("ra_id"), role__name__in=RA_ROLES).first()
+        if ra is None:
+            return _error("invalid_input", "Choose a research assistant.")
+        due = ra_payments.owed(ra).order_by("submitted_at")
+        try:
+            if request.data.get("up_to"):
+                up_to = date.fromisoformat(str(request.data["up_to"]))
+                due = [c for c in due if timezone.localtime(c.submitted_at).date() <= up_to]
+            paid_on = date.fromisoformat(str(request.data.get("paid_on") or timezone.localdate().isoformat()))
+        except ValueError:
+            return _error("invalid_input", "Dates are written YYYY-MM-DD.")
+        due = list(due)
+        if request.data.get("preview"):
+            return Response({"ra": ra.username, "completions": len(due),
+                             "amount_usd": float(sum((c.amount_usd for c in due), credits.Decimal("0.00")))})
+        try:
+            payment = ra_payments.record_payment(ra=ra, credits=due, paid_on=paid_on, user=request.user,
+                                                 paid_to_number=str(request.data.get("paid_to_number", ""))[:32],
+                                                 method=str(request.data.get("method") or "EcoCash")[:32],
+                                                 note=str(request.data.get("note", "")))
+        except ra_payments.PaymentError as exc:
+            return _error("invalid_input", str(exc))
+        return Response(_payment_row(payment), status=201)
 
 
 class AdministerView(APIView):

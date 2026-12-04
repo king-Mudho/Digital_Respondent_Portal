@@ -431,6 +431,10 @@ TWILIO_STATUS_RECHECK_AFTER_MINUTES = env.int("TWILIO_STATUS_RECHECK_AFTER_MINUT
 DATA_LOCK_DATE = date.fromisoformat(env.str("DATA_LOCK_DATE", default="2027-01-15"))
 # KII interviews that must pass QA before KII recruitment closes by itself (PI, 2 Dec 2026; apps/kii/closure.py).
 KII_TARGET = env.int("KII_TARGET", default=60)
+# Weekly and daily fieldwork targets (PI, 4 Dec 2026): questionnaires completed (organisations passed QA) per week
+# for the team, and per research assistant per day. Config, not literals (AGENTS.md rule 7).
+QUAN_WEEKLY_TARGET = env.int("QUAN_WEEKLY_TARGET", default=50)
+RA_DAILY_TARGET = env.int("RA_DAILY_TARGET", default=10)
 TWILIO_STATUS_RECHECK_WITHIN_HOURS = env.int("TWILIO_STATUS_RECHECK_WITHIN_HOURS", default=72)
 # Twilio's price per SMS segment to Zimbabwe (checked 2026-10-07), for the cost estimate shown before a batch.
 TWILIO_SMS_SEGMENT_PRICE_USD = env.float("TWILIO_SMS_SEGMENT_PRICE_USD", default=0.3212)

@@ -11,6 +11,7 @@ later without an entry here still shows something readable (its code, unslugifie
 
 ACTION_LABELS: dict[str, str] = {
     "accounts.email_changed": "Account email changed",
+    "accounts.name_changed": "Account name corrected",
     "accounts.user_deactivated": "Research assistant's account paused (deactivated) by the PI",
     "accounts.user_reactivated": "Research assistant's account reactivated by the PI",
     "accounts.staff_accounts_created": "Staff accounts created",
@@ -179,6 +180,7 @@ ACTION_LABELS: dict[str, str] = {
     "sampling.status_reset_after_referral": "Case returned to S03: said no but passed us to someone else",
     "sampling.status_reset_new_contact": "Case returned to S03: reopened with a new contact an RA found",
     "sampling.status_reset_coverage_gap": "Case returned to S03: reopened to cover an empty stratum",
+    "ra.payment_recorded": "Research assistant payment recorded",
 }
 
 # Keys checked in this order for the one-line "detail" summary; the first match found wins, then any

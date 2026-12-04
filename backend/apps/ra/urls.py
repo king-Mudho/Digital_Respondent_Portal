@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import AccountStatusView, AdministerView, AssignKIIView, AssignMainView, CallersView, CreditOverrideView, MyWorkView, TeamView
+from .views import AccountStatusView, AdministerView, AssignKIIView, AssignMainView, CallersView, CreditOverrideView, MyWorkView, PaymentView, TeamView
 
 app_name = "ra"
 
@@ -12,5 +12,6 @@ urlpatterns = [
     path("ra/accounts/<int:pk>/status/", AccountStatusView.as_view(), name="account-status"),
     path("ra/callers/", CallersView.as_view(), name="callers"),
     path("ra/credits/<int:pk>/override/", CreditOverrideView.as_view(), name="credit-override"),
+    path("ra/payments/", PaymentView.as_view(), name="payments"),
     path("ra/administer/<str:kind>/<str:ident>/", AdministerView.as_view(), name="administer"),
 ]

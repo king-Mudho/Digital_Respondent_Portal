@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { CreditList } from "@/components/admin/CreditList";
 import { KiiClosedNotice } from "@/components/admin/KiiClosedNotice";
+import { RAProgress } from "@/components/admin/RAProgress";
 import { PausedList } from "@/components/admin/PausedRAs";
 import { Card } from "@/components/ui/card";
 import { adminFetch } from "@/lib/api/admin";
@@ -53,6 +54,13 @@ function MyWorkView() {
 
       <KiiClosedNotice closed={data.kii_closed} />
 
+      {data.progress && (
+        <div className="space-y-2">
+          <h3 className="font-medium">My days this week</h3>
+          <RAProgress progress={data.progress} team={false} />
+        </div>
+      )}
+
       <Card className="space-y-1 border-success">
         <p className="text-xs uppercase tracking-wide text-text-muted">Commission earned</p>
         <p className="text-3xl font-semibold tabular-nums text-success">{usd(t?.earned_usd)}</p>
@@ -61,6 +69,11 @@ function MyWorkView() {
           {usd(data.commission_usd)} each. Each one earns once it has passed QA. Set
           the dates to your pay period.
         </p>
+        {t && (
+          <p className="text-sm">
+            <span className="text-success font-medium">Paid {usd(t.paid_usd)}</span> · <span className="font-medium">Still owed {usd(t.owed_usd)}</span>
+          </p>
+        )}
         {(t?.awaiting_qa ?? 0) > 0 && (
           <p className="text-xs font-medium">
             {t?.awaiting_qa} completion{t?.awaiting_qa === 1 ? " is" : "s are"} waiting for QA: another{" "}

@@ -19,6 +19,31 @@ export interface CreditRow {
   overridden_by: string;
   /** The commission this completion earns its RA (0 with no RA). */
   amount_usd: number;
+  /** The date it was paid, or null (4 Dec 2026). */
+  paid_on: string | null;
+  /** Has an amount and has not been paid yet. */
+  owed: boolean;
+}
+
+/** Weekly and daily targets against what was done (backend apps/ra/payments.py, 4 Dec 2026). */
+export interface Progress {
+  weekly_target: number;
+  daily_target: number;
+  weeks: { start: string; end: string; completed: number; target: number; current: boolean }[];
+  days: string[];
+  ras: { ra_id: number; username: string; name: string; weeks: number[]; days: number[] }[];
+}
+
+export interface Payment {
+  id: number;
+  ra: string;
+  ra_name: string;
+  paid_on: string;
+  amount_usd: number;
+  method: string;
+  paid_to_number: string;
+  note: string;
+  completions: number;
 }
 
 export interface CreditTotals {
@@ -30,6 +55,9 @@ export interface CreditTotals {
   total: number;
   /** Commission earned in the period, US$ (questionnaires only once QA-passed). */
   earned_usd: number;
+  /** Of that, already paid and still owed (4 Dec 2026). */
+  paid_usd: number;
+  owed_usd: number;
   /** Credited questionnaires still pending or queried in QA: they earn once they pass. */
   awaiting_qa: number;
 }
@@ -55,6 +83,8 @@ export interface MyWork {
   paused?: PausedRA[];
   /** Set once the KII target is reached and KIIs are closed (2 Dec 2026). */
   kii_closed?: KiiClosed | null;
+  /** Their own days and weeks against the targets. */
+  progress?: Progress;
 }
 
 export interface TeamMember {
@@ -79,6 +109,12 @@ export interface Team {
   commission_usd: number;
   /** Commission earned by everyone in the period, US$. */
   earned_usd: number;
+  paid_usd: number;
+  owed_usd: number;
+  progress: Progress;
+  payments: Payment[];
+  /** Only the PI records a payment. */
+  can_record_payment: boolean;
   can_override: boolean;
   /** Deactivated RA accounts (25 Nov 2026): shown in red, for the PI to reactivate. */
   paused?: PausedRA[];

@@ -42,6 +42,9 @@ class SubmissionCredit(models.Model):
     override_reason = models.CharField(max_length=300, blank=True)
     # The commission this completion earns its RA (settings.RA_COMMISSION_USD when it was first credited; 0 with no RA).
     amount_usd = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    # The payment this credit was settled in (PI, 4 Dec 2026). Set: paid, and frozen -- never recomputed or overridden,
+    # because the money has gone. Empty with an amount: owed.
+    payment = models.ForeignKey("ra.RAPayment", null=True, blank=True, on_delete=models.PROTECT, related_name="credits")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -57,3 +60,25 @@ class SubmissionCredit(models.Model):
 
     def __str__(self):
         return f"SubmissionCredit({self.study} {self.kind} {self.ra_id})"
+
+
+class RAPayment(models.Model):
+    """One payment to one RA, settling a set of credits (PI, 4 Dec 2026). Until then the portal knew what each RA had
+    earned but not what had been paid, so every pay run had to be worked out again by hand from dates. Each payment
+    is also recorded as a study cost (cost_event), so the cost dashboard and the pay records cannot disagree."""
+
+    ra = models.ForeignKey("accounts.User", on_delete=models.PROTECT, related_name="ra_payments")
+    paid_on = models.DateField()
+    amount_usd = models.DecimalField(max_digits=10, decimal_places=2)
+    method = models.CharField(max_length=32, default="EcoCash")
+    paid_to_number = models.CharField(max_length=32, blank=True)
+    note = models.CharField(max_length=300, blank=True)
+    cost_event = models.OneToOneField("costs.CostEvent", on_delete=models.PROTECT, related_name="ra_payment")
+    recorded_by = models.ForeignKey("accounts.User", on_delete=models.PROTECT, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-paid_on", "-id"]
+
+    def __str__(self):
+        return f"RAPayment({self.ra_id} {self.paid_on} {self.amount_usd})"

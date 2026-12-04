@@ -919,6 +919,25 @@ works):
 
 ## Notable fixes
 
+### Research assistants: paid and owed kept apart, payments recorded as study costs (PI, 4 Dec 2026)
+
+Until 4 Dec 2026 the portal showed what each RA had earned, but never what had been paid. Last week's EcoCash transfers
+were worked out from a table kept by hand. Nothing stopped a later credit refresh or PI override from moving or zeroing
+a credit that had already been paid for, so the portal's figures could drift from the money actually sent with nobody
+noticing.
+
+- **Payments:** `RAPayment` (`apps/ra/payments.py`) settles one RA's owed credits. In the same transaction it records a
+  `CostEvent` (category RA allowance) so the payment appears in the cost of study, and it is audited as
+  `ra.payment_recorded`. It refuses another RA's credit, a credit already paid, and one with nothing to pay.
+- **Paid credits are frozen:** the automatic refresh skips them, and an override refuses them.
+- **Paid and owed:** each credit shows "paid DD Mon" or "owed". Totals and the pay sheet split paid from owed. The PI
+  records a payment on Research assistants (preview first, then confirm). `POST /api/v1/ra/payments/` is PI only.
+- **Targets:** a weekly team table counts organisations whose first questionnaire passed QA, against
+  `QUAN_WEEKLY_TARGET` (default 50). A per-RA table counts their passed questionnaires per day against `RA_DAILY_TARGET`
+  (default 10). Each RA sees their own row on My work.
+
+Tests: `tests/test_ra_payments.py`. Each rule was removed in turn to check that its test fails.
+
 ### One organisation, one questionnaire: counted, credited and queried once (PI, 3 Dec 2026)
 
 On 3 Dec 2026, 116 passed questionnaires covered only 109 organisations. The Executive dashboard counted forms toward
