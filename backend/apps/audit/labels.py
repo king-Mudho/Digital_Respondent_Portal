@@ -187,6 +187,8 @@ ACTION_LABELS: dict[str, str] = {
     "sampling.status_reset_coverage_gap": "Case returned to S03: reopened to cover an empty stratum",
     "ra.payment_recorded": "Research assistant payment recorded",
     "ra.payment_corrected": "Research assistant payment record corrected",
+    "ra.payment_reversed": "Research assistant payment cancelled (recorded in error)",
+    "ra.account_merged": "Second research assistant account merged into the person's main account",
 }
 
 # Keys checked in this order for the one-line "detail" summary; the first match found wins, then any
