@@ -124,7 +124,7 @@ def test_the_report_downloads_as_a_pdf_with_the_screens_figures_and_no_names(mai
     assert response.content.startswith(b"%PDF") and "_7d.pdf" in response["Content-Disposition"]
     text = _pdf_text(response)
     for heading in ("Fieldwork report", "Questionnaires submitted", "Passed QA", "From sample to passed QA", "By province",
-                    "QA outcomes", "Key informant interviews", "the last 7 days", "17 min"):
+                    "QA outcomes", "Key informant interviews", "by current QA state", "the last 7 days", "17 min"):
         assert heading in text, heading
     assert main_case.organisation.name not in text and "Tendai" not in text
     assert main_case.sample_id not in text and main_case.organisation.master_id not in text

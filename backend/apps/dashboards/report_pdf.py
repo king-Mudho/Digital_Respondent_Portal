@@ -21,6 +21,16 @@ MUTED = colors.HexColor("#5B6573")
 RULE = colors.HexColor("#D5DAE1")
 SHADE = colors.HexColor("#F2F4F7")
 
+# The same plain names the Reports screen gives the automated QA rules (frontend/app/admin/reports/page.tsx).
+RULE_LABELS = {
+    "min_plausible_duration_seconds": "Completed implausibly fast",
+    "max_plausible_duration_seconds": "Took implausibly long",
+    "hard_stop_missing_required_fields": "Required answers missing",
+    "max_missing_optional_fields_percent": "Too many optional answers missing",
+    "duplicate_master_id_window_hours": "Possible duplicate for the organisation",
+    "repeat_for_organisation": "Second questionnaire for this organisation",
+}
+
 RANGE_LABELS = {"7": "the last 7 days", "30": "the last 30 days", "90": "the last 90 days", "all": "all time"}
 
 
@@ -144,9 +154,10 @@ def build_report_pdf(report: dict) -> bytes:
             [["Minutes", "Submissions"]] + [[h["bucket"], _num(h["submissions"])] for h in hist], [width * .75, width * .25], st), st))
 
     qa = report.get("qa") or {}
-    story.append(_section("QA outcomes", _table(
+    story.append(_section(f"QA outcomes — questionnaires received in {range_label}, by current QA state", _table(
         [["Outcome", "Questionnaires"]] + [[o["label"], _num(o["count"])] for o in qa.get("outcomes", [])]
-        + [[f"Automated flag: {f['rule'].replace('_', ' ')}", _num(f["count"])] for f in qa.get("flags", [])],
+        + [[f"Automated flag: {RULE_LABELS.get(f['rule'], f['rule'].replace('_', ' '))}", _num(f["count"])]
+           for f in qa.get("flags", [])],
         [width * .75, width * .25], st), st))
 
     contact = (report.get("contact") or {}).get("outcomes") or []
