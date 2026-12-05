@@ -269,3 +269,27 @@ class ReportsOverviewView(APIView):
         from .reports import build_report
 
         return Response(build_report(request.query_params.get("range", "30")))
+
+
+class ReportsPdfView(APIView):
+    """GET /api/v1/reports/overview/pdf/?range=7|30|90|all -- the Reports screen as a PDF to circulate (PI, 5 Dec 2026).
+    The same payload as the screen, so the two never disagree; counts and rates only. Audited as a download."""
+
+    permission_classes = [IsAnalystOrAdmin]
+
+    def get(self, request):
+        from django.http import HttpResponse
+        from django.utils import timezone
+
+        from apps.audit.utils import log_action
+
+        from .report_pdf import build_report_pdf
+        from .reports import RANGES, build_report
+
+        range_key = request.query_params.get("range", "30")
+        range_key = range_key if range_key in RANGES else "30"
+        response = HttpResponse(build_report_pdf(build_report(range_key)), content_type="application/pdf")
+        name = f"ABF-FST_Fieldwork_Report_{timezone.localdate():%Y-%m-%d}_{'all-time' if range_key == 'all' else range_key + 'd'}.pdf"
+        response["Content-Disposition"] = f'attachment; filename="{name}"'
+        log_action("reports.pdf_downloaded", request.user, {"range": range_key}, user=request.user)
+        return response

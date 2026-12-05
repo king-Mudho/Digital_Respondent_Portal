@@ -106,6 +106,22 @@ const RULE_LABELS: Record<string, string> = {
   repeat_for_organisation: "Second questionnaire for this organisation",
 };
 
+/** The same report as a PDF to circulate (PI, 5 Dec 2026) -- built by the backend from the same figures as this screen. */
+async function downloadReportPdf(range: Range) {
+  const response = await fetch(`/api/proxy/reports/overview/pdf/?range=${range}`);
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    throw new Error(body?.error?.message ?? "The PDF could not be made. Try again.");
+  }
+  const filename = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "")?.[1] ?? "ABF-FST_Fieldwork_Report.pdf";
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 const shortDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 
 function Kpi({ label, value, detail }: { label: string; value: string; detail?: string }) {
@@ -126,6 +142,16 @@ function Kpi({ label, value, detail }: { label: string; value: string; detail?: 
 export default function ReportsPage() {
   const [range, setRange] = useState<Range>("30");
   const [breakdown, setBreakdown] = useState<(typeof BREAKDOWNS)[number]["key"]>("province");
+  const [pdf, setPdf] = useState<{ busy: boolean; error: string }>({ busy: false, error: "" });
+  const savePdf = async () => {
+    setPdf({ busy: true, error: "" });
+    try {
+      await downloadReportPdf(range);
+      setPdf({ busy: false, error: "" });
+    } catch (e) {
+      setPdf({ busy: false, error: (e as Error).message });
+    }
+  };
 
   const { data, isLoading, isFetching, error } = useQuery({
     queryKey: ["reports", range],
@@ -157,6 +183,17 @@ export default function ReportsPage() {
               {r.label}
             </button>
           ))}
+        </div>
+        <div className="flex flex-col items-end gap-1">
+          <button
+            type="button"
+            onClick={savePdf}
+            disabled={pdf.busy}
+            className="rounded-md border border-header px-3 py-1.5 text-sm font-medium text-header hover:bg-bg disabled:opacity-60"
+          >
+            {pdf.busy ? "Making the PDF…" : "Download PDF"}
+          </button>
+          {pdf.error && <p role="alert" className="text-xs text-danger">{pdf.error}</p>}
         </div>
       </div>
 

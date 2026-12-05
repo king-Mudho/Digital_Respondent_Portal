@@ -96,3 +96,44 @@ def test_a_dominant_administration_mode_raises_the_imbalance_alert(organisation,
                                       administration_mode="01" if i < 9 else "03")
     imbalance = _client(Role.PI_ADMIN, "rp_mi").get("/api/v1/reports/overview/?range=30").json()["mode_imbalance"]
     assert (imbalance["alert"], imbalance["share"], imbalance["threshold"]) == (True, 0.9, 0.7)
+
+
+def _pdf_text(response) -> str:
+    import io
+
+    from pypdf import PdfReader
+
+    return "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(response.content)).pages)
+
+
+@pytest.mark.django_db
+def test_the_report_downloads_as_a_pdf_with_the_screens_figures_and_no_names(main_case):
+    """PI, 5 Dec 2026: the Reports screen as a PDF to circulate. Same payload as the screen, so the same figures, and
+    still counts only -- no organisation, person or case identifier."""
+    from apps.audit.models import AuditEvent
+
+    raw, _, _ = issue_invitation(main_case)
+    validate_token(raw)
+    record_eligibility_check(sample_case=main_case, full_name="Tendai Moyo", role_category="CEO_MD", is_eligible=True)
+    QUANSubmission.objects.create(sample_case=main_case, kobo_submission_uuid="pdf-1", administration_mode="01",
+                                  submitted_at=timezone.now() - timedelta(days=1), completion_seconds=17 * 60,
+                                  qa_status=QAStatus.QA_PASSED)
+    client = _client(Role.SUPERVISOR_READONLY, "rp_pdf")
+    response = client.get("/api/v1/reports/overview/pdf/?range=7")
+    assert response.status_code == 200 and response["Content-Type"] == "application/pdf"
+    assert response.content.startswith(b"%PDF") and "_7d.pdf" in response["Content-Disposition"]
+    text = _pdf_text(response)
+    for heading in ("Fieldwork report", "Questionnaires submitted", "Passed QA", "From sample to passed QA", "By province",
+                    "QA outcomes", "Key informant interviews", "the last 7 days", "17 min"):
+        assert heading in text, heading
+    assert main_case.organisation.name not in text and "Tendai" not in text
+    assert main_case.sample_id not in text and main_case.organisation.master_id not in text
+    assert [e.metadata.get("range") for e in AuditEvent.objects.filter(action="reports.pdf_downloaded")] == ["7"]
+
+
+@pytest.mark.django_db
+def test_the_report_pdf_follows_the_dashboard_roles():
+    for role, allowed in [(Role.PI_ADMIN, True), (Role.ANALYST, True), (Role.CONTACT_RA, False), (Role.KII_RA, False),
+                          (Role.TELEPHONE_RA, False)]:
+        status = _client(role, f"rpp_{role.lower()}").get("/api/v1/reports/overview/pdf/?range=all").status_code
+        assert (status == 200) is allowed, role

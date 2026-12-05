@@ -919,6 +919,16 @@ works):
 
 ## Notable fixes
 
+### Reports as a PDF (PI, 5 Dec 2026)
+
+The PI asked for the Reports screen as a PDF to circulate. Until then the only copy was a phone screenshot of part of
+the page. **Download PDF** on Reports calls `GET /api/v1/reports/overview/pdf/?range=7|30|90|all`
+(`apps/dashboards/report_pdf.py`), which is built from the same `build_report()` payload as the screen, so the two
+never disagree. The PDF contains the KPIs, the sample-to-QA funnel, where cases stand, breakdowns by province, actor
+family and size, modes, completion times, QA outcomes and flags, contact outcomes, KIIs and documents. Like the screen,
+it shows counts and rates only, with no organisation, person or case identifier. It is open to the same roles as the
+screen, and each download is audited as `reports.pdf_downloaded`. Tests are in `tests/test_reports.py`.
+
 ### Research assistants: paid and owed kept apart, payments recorded as study costs (PI, 4 Dec 2026)
 
 Until 4 Dec 2026 the portal showed what each RA had earned, but never what had been paid. Last week's EcoCash transfers

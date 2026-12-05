@@ -13,6 +13,7 @@ ACTION_LABELS: dict[str, str] = {
     "accounts.email_changed": "Account email changed",
     "accounts.name_changed": "Account name corrected",
     "costs.cost_corrected": "Study cost entry corrected",
+    "reports.pdf_downloaded": "Fieldwork report downloaded as PDF",
     "accounts.user_deactivated": "Research assistant's account paused (deactivated) by the PI",
     "accounts.user_reactivated": "Research assistant's account reactivated by the PI",
     "accounts.staff_accounts_created": "Staff accounts created",
