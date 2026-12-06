@@ -105,6 +105,7 @@ def refresh() -> dict:
     overridden_k = set(fixed.exclude(kii_record=None).values_list("kii_record_id", flat=True))
     jobs = []
     from apps.kobo.repeats import earlier_form
+    from apps.sampling.closure import after_close
 
     for s in QUANSubmission.objects.exclude(pk__in=overridden_q).select_related("sample_case__found_by", "ra"):
         decided = _decide(administered_by=s.ra, sample_case=s.sample_case, submitted_at=s.submitted_at)
@@ -113,6 +114,9 @@ def refresh() -> dict:
             decided = {"ra": None, "kind": CreditKind.UNCREDITED, "evidence_at": None,
                        "evidence": f"A second questionnaire for this organisation; the first, submitted {_when(first.submitted_at)}, "
                                    "earns the credit"}
+        if after_close(s.submitted_at):  # questionnaires were closed when it arrived: no RA is credited (PI, 6 Dec 2026)
+            decided = {"ra": None, "kind": CreditKind.UNCREDITED, "evidence_at": None,
+                       "evidence": "Submitted after questionnaire data collection closed"}
         jobs.append(({"quan_submission": s}, {"study": Study.QUAN, "sample_case": s.sample_case, "submitted_at": s.submitted_at,
                      **decided}))
     from apps.kii.closure import after_target

@@ -185,6 +185,10 @@ def run_auto_replacement() -> dict:
     policy = ReplacementPolicy.current()
     if not policy.enabled or policy.enabled_by_id is None:
         return {"skipped": "automatic replacement is off"}
+    from .closure import is_closed
+
+    if is_closed():  # questionnaires closed: no Reserve is activated or introduced (PI, 6 Dec 2026)
+        return {"skipped": "questionnaire data collection is closed"}
     left = max(0, policy.daily_max - _activated_today())
     activated = []
     for case, trigger in due(policy)[:left]:

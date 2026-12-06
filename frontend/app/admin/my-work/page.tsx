@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { CreditList } from "@/components/admin/CreditList";
 import { KiiClosedNotice } from "@/components/admin/KiiClosedNotice";
+import { QuanClosedNotice } from "@/components/admin/QuanClosedNotice";
 import { RAProgress } from "@/components/admin/RAProgress";
 import { PausedList } from "@/components/admin/PausedRAs";
 import { Card } from "@/components/ui/card";
@@ -52,6 +53,7 @@ function MyWorkView() {
         <p className="text-sm text-text-muted">{data.name} · the people assigned to you and the forms credited to you.</p>
       </div>
 
+      <QuanClosedNotice closed={data.quan_closed} />
       <KiiClosedNotice closed={data.kii_closed} />
 
       {data.progress && (

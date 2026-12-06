@@ -87,6 +87,13 @@ def issue_invitation(
             {"sample_type": sample_case.sample_type, "status": sample_case.status},
         )
         raise TokenNotInvitable(f"SampleCase {sample_case.sample_id} is not invitable.")
+    # Questionnaires closed (PI, 6 Dec 2026): only someone who already held a link may be sent one, to finish.
+    from apps.sampling.closure import closed_message, refuses_new_respondent
+
+    if refuses_new_respondent(sample_case):
+        log_action("invitations.issue_denied_closed", sample_case, {"sample_id": sample_case.sample_id},
+                   user=issued_by)
+        raise TokenNotInvitable(closed_message())
 
     # Supersede any still-open prior token for this case (docs/10: "issuing a
     # new token automatically expires any still-open prior token").

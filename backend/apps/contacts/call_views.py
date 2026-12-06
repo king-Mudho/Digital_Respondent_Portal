@@ -27,7 +27,9 @@ class CallListView(APIView):
 
         data = call_list(request.user, study=study, stage=p.get("stage", "all"), q=p.get("q", ""),
                          said_yes=p.get("said_yes") in ("1", "true"))
-        return Response({**data, "kii_closed": kii_closed()})  # the notice the RAs see (PI, 2 Dec 2026)
+        from apps.sampling.closure import status as quan_closed
+
+        return Response({**data, "kii_closed": kii_closed(), "quan_closed": quan_closed()})  # the notice the RAs see (PI, 2 Dec 2026)
 
 
 class CallLogView(APIView):

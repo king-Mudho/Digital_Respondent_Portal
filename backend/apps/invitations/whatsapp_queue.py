@@ -13,7 +13,7 @@ from django.utils import timezone
 from .batch import OPEN_STATUSES
 from .messages import build_messages, portal_base, recipients
 from .models import Channel, InvitationToken
-from .services import issue_invitation
+from .services import TokenNotInvitable, issue_invitation
 
 
 class QueueError(Exception):
@@ -82,7 +82,10 @@ def prepare(sample_id: str, *, user, link_base: str | None) -> dict:
     who = recipients(case)
     if not who["whatsapp_to"]:
         raise QueueError("no_number", "No WhatsApp or phone number is recorded for this case.", 409)
-    raw_token, raw_code, token = issue_invitation(case, channel=Channel.WHATSAPP, issued_by=user)
+    try:
+        raw_token, raw_code, token = issue_invitation(case, channel=Channel.WHATSAPP, issued_by=user)
+    except TokenNotInvitable as exc:
+        raise QueueError("not_invitable", str(exc), 409) from exc
     link = f"{portal_base(link_base)}/i/{raw_token}"
     text = build_messages(sample_case=case, link=link, manual_code=raw_code, expires_at=token.expires_at,
                           to_name=who["whatsapp_to_name"])["whatsapp"]

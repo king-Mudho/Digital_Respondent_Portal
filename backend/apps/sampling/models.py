@@ -331,3 +331,19 @@ class ReplacementPolicy(models.Model):
     def current(cls) -> "ReplacementPolicy":
         policy, _ = cls.objects.get_or_create(pk=1)
         return policy
+
+
+class QUANCollectionClosure(models.Model):
+    """The moment the PI stopped questionnaire data collection (6 Dec 2026). At most one row; its existence means the
+    Main-400 questionnaires are closed, as the KIIs were on 2 Dec (apps/sampling/closure.py): no new respondent is
+    introduced, given a first link or activated as a Reserve; no case goes on an RA's list; an RA cannot fill one in;
+    and a questionnaire that arrives afterwards from someone who already held a link is kept, goes through QA, but is
+    credited to no RA."""
+
+    closed_at = models.DateTimeField()
+    reason = models.TextField()
+    unassigned = models.PositiveIntegerField(default=0)
+    closed_by = models.ForeignKey("accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    def __str__(self):
+        return f"Questionnaires closed {self.closed_at:%Y-%m-%d}"

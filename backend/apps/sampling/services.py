@@ -265,6 +265,10 @@ def activate_reserve(reserve_case: SampleCase, *, reason: str, activated_by, evi
         raise ValueError("Only a RESERVE case can be activated.")
     if reserve_case.status == ReserveStatus.ACTIVATED:
         raise ValueError("This reserve case is already activated.")
+    from .closure import closed_message, is_closed
+
+    if is_closed():  # questionnaires closed: no one new is drawn in (PI, 6 Dec 2026)
+        raise ValueError(closed_message() + " No Reserve is activated.")
 
     reserve_case.status = ReserveStatus.ACTIVATED
     reserve_case.activation_reason = reason
@@ -576,6 +580,12 @@ def bulk_assign_cases(*, to_user, from_user=None, from_unassigned=False, provinc
         raise InvalidAssignment("Cases can only be assigned to an active Contact RA or Research Assistant (calls) account.")
     if limit is not None and limit < 1:
         raise InvalidAssignment("The number of cases to move must be at least 1.")
+    from .closure import QUANCollectionClosed, refuse_assignment
+
+    try:
+        refuse_assignment(to_user)
+    except QUANCollectionClosed as exc:
+        raise InvalidAssignment(str(exc)) from exc
     cases = SampleCase.objects.filter(sample_type=SampleType.MAIN)
     if from_unassigned:
         cases = cases.filter(assigned_ra__isnull=True)

@@ -920,6 +920,26 @@ works):
 
 ## Notable fixes
 
+### Questionnaire data collection closed by the PI (6 Dec 2026)
+
+The PI stopped the Main-400 questionnaires on 6 Dec 2026, as the KIIs had been stopped on 2 Dec. `apps/sampling/closure.py`
+records the closure once (`QUANCollectionClosure`, made by `manage.py close_quan_collection --by <PI> --reason ...`,
+audited `quan.collection_closed`), and at that moment takes every case whose questionnaire was not submitted off its
+RA's list (audited `ra.assigned` per RA). The PI's three decisions:
+
+- **Link holders may finish.** Someone who already held a personal link can still submit, may be sent a fresh link,
+  and keeps getting their scheduled link reminders.
+- **No one new.** No introduction or introduction reminder (`messaging.outreach`), no first link
+  (`invitations.services.issue_invitation`), no Reserve activation (`sampling.services.activate_reserve`, which
+  automatic replacement and "alongside" activation both use; the morning replacement run also stops), and no case put
+  on an RA's list (bulk assign, Assign Main, the case page, and the automatic assignment on a new link).
+- **Nothing more from the RAs.** An RA cannot fill a questionnaire in (`ra.administer`), and a questionnaire that
+  arrives after closing is kept and goes through QA but is credited to no RA (`ra.credit.refresh`).
+
+RAs see a notice on My work and Calls. Each gate is tested in `tests/test_quan_closure.py` against a case it would
+otherwise allow, and each test was watched failing with its gate removed. `golive_preflight` issues a first link and
+activates a Reserve in its rolled-back checks, so once closed it says so and does not run.
+
 ### Disk full from duplicate file backups took the portal down (6 Dec 2026)
 
 On 6 Dec 2026 sign-in failed for everyone with "The server isn't responding": the server disk was 100% full, so every

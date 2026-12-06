@@ -385,8 +385,11 @@ def refer_kii_introduction(outreach, *, name: str, phone: str, email: str = "", 
 
 def send_introduction(case, *, user) -> Outreach:
     """Introduce the study to one case and ask whether it will take part."""
+    from apps.sampling.closure import closed_message, is_closed
     from apps.sampling.services import is_invitable
 
+    if is_closed():  # questionnaires closed: no one new is introduced (PI, 6 Dec 2026)
+        raise OutreachError("quan_closed", closed_message(), 409)
     channel = intro_channel()
     if channel is None:
         raise OutreachError("not_configured",
@@ -608,8 +611,11 @@ def handle_inbound(message_id: int, digits: str) -> None:
 def _ready_to_invite(case) -> bool:
     from apps.invitations.batch import OPEN_STATUSES
     from apps.invitations.models import InvitationToken
+    from apps.sampling.closure import refuses_new_respondent
     from apps.sampling.services import is_contactable
 
+    if refuses_new_respondent(case):  # no first link, and no introduction reminder, once closed (PI, 6 Dec 2026)
+        return False
     open_invitation = InvitationToken.objects.filter(sample_case=case, status__in=OPEN_STATUSES, expires_at__gt=timezone.now())
     return is_contactable(case) and not open_invitation.exists()
 

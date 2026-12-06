@@ -124,6 +124,9 @@ class MyWorkView(APIView):
         from apps.kii.closure import status as kii_closed
 
         body["kii_closed"] = kii_closed()  # KIIs closed at the target: the notice every RA sees (PI, 2 Dec 2026)
+        from apps.sampling.closure import status as quan_closed
+
+        body["quan_closed"] = quan_closed()  # questionnaires closed by the PI (6 Dec 2026)
         body["progress"] = ra_payments.progress(ra=request.user)  # their own week and day against the targets (4 Dec 2026)
         return Response(body)
 
@@ -323,6 +326,12 @@ class AssignMainView(APIView):
             ra = User.objects.filter(pk=data.get("ra_id"), role__name__in=ASSIGNED_CASE_ROLES, is_active=True).first()
             if ra is None:
                 return _error("invalid_input", "Cases go to an active Contact RA or Research Assistant (calls) account.")
+        from apps.sampling.closure import QUANCollectionClosed, refuse_assignment
+
+        try:
+            refuse_assignment(ra)  # questionnaires closed: no case goes on an RA's list (PI, 6 Dec 2026)
+        except QUANCollectionClosed as exc:
+            return _error("quan_closed", str(exc), 409)
         cases = open_main_work().order_by("sample_id")
         if "found" in data and not isinstance(data.get("sample_ids"), list):
             return _error("invalid_input", "Name the cases whose finder you are recording.")

@@ -17,7 +17,7 @@ import csv
 import io
 
 from django.conf import settings
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from rest_framework.test import APIClient
 
@@ -47,6 +47,10 @@ class Command(BaseCommand):
                 for model in (AuditEvent, InvitationToken, ConsentRecord, Respondent, SampleCase, User)}
 
     def handle(self, *args, **options):
+        from apps.sampling.closure import closed_message, is_closed
+
+        if is_closed():  # it issues a first link and activates a Reserve, both refused once closed (PI, 6 Dec 2026)
+            raise CommandError("Not run: " + closed_message() + " The go-live checks no longer apply.")
         self.results = []
         before = self._counts()
         try:

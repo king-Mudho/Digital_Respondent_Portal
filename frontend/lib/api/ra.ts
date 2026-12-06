@@ -1,4 +1,5 @@
 import type { KiiClosed } from "@/components/admin/KiiClosedNotice";
+import type { QuanClosed } from "@/components/admin/QuanClosedNotice";
 /** Research assistants, their work and the completions credited to them (backend apps/ra, 2026-11-08). */
 
 export interface CreditRow {
@@ -83,6 +84,8 @@ export interface MyWork {
   paused?: PausedRA[];
   /** Set once the KII target is reached and KIIs are closed (2 Dec 2026). */
   kii_closed?: KiiClosed | null;
+  /** Set once the PI stops questionnaire data collection (6 Dec 2026). */
+  quan_closed?: QuanClosed | null;
   /** Their own days and weeks against the targets. */
   progress?: Progress;
 }

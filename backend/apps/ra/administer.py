@@ -75,6 +75,10 @@ def administer_main(user, sample_id: str, *, mode: str, respondent_name: str, ro
         raise AdministerError("not_found", "That case was not found, or is not assigned to you.", 404)
     if not is_invitable(case):
         raise AdministerError("not_invitable", "This is a locked Reserve case: nobody is contacted until it is activated.", 409)
+    from apps.sampling.closure import closed_message, is_closed
+
+    if is_closed():  # questionnaires closed: nothing more comes from the RAs (PI, 6 Dec 2026)
+        raise AdministerError("quan_closed", closed_message(), 409)
     current = latest_consent(case, ConsentType.PARTICIPATION)
     if current is not None and current.decision == ConsentDecision.WITHDRAWN:
         raise AdministerError("withdrawn", "This participant withdrew from the study.", 409)

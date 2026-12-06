@@ -71,6 +71,11 @@ def assign_on_link(subject, *, issued_by=None) -> bool:
     if current is not None and current.is_active and getattr(current.role, "name", "") == TELEPHONE_RA:
         return False
     kii = hasattr(subject, "kii_id")
+    if not kii:
+        from apps.sampling.closure import is_closed as quan_closed
+
+        if quan_closed():  # questionnaires closed: a fresh link to finish goes on no RA's list (PI, 6 Dec 2026)
+            return False
     if kii:
         from apps.kii.closure import is_closed
 
