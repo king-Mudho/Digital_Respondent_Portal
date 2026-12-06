@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inviting the ABI Experts</title>
+<style>
+  :root {
+    --navy: #1d2f4f; --navy-soft: #e9eef5; --gold: #b8862b; --ink: #1c2330; --muted: #5a6476;
+    --rule: #d5dce6; --warn-bg: #fdf6e9; --warn-rule: #e3c48a;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--ink);
+    font-family: "Segoe UI", Calibri, "Helvetica Neue", Arial, sans-serif; font-size: 9.4pt; line-height: 1.36; }
+  .page { width: 210mm; height: 297mm; padding: 10mm 13mm 8mm; display: flex; flex-direction: column; gap: 3mm; overflow: hidden; }
+  header { background: var(--navy); color: #fff; margin: -10mm -13mm 0; padding: 6mm 13mm 5mm; }
+  .eyebrow { color: #e3c48a; font-size: 8pt; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+  h1 { margin: 1.2mm 0 1mm; font-size: 19pt; line-height: 1.15; font-weight: 700; text-wrap: balance; }
+  header p { margin: 0; color: #c9d4e4; font-size: 9.2pt; }
+  .before { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .box { border: 1px solid var(--rule); border-radius: 2mm; padding: 2.6mm 3.4mm; }
+  .box h2, .side h2 { margin: 0 0 1.2mm; font-size: 8.4pt; letter-spacing: .08em; text-transform: uppercase; color: var(--navy); }
+  .box ul { margin: 0; padding-left: 4mm; }
+  .box li { margin: .5mm 0; }
+  table.panel { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  table.panel td { padding: .35mm 0; border-bottom: 1px solid var(--rule); }
+  table.panel td:last-child { text-align: right; font-weight: 700; color: var(--navy); width: 9mm; }
+  table.panel tr:last-child td { border-bottom: 0; }
+  table.panel tr.total td { border-top: 1.5px solid var(--navy); font-weight: 700; }
+  ol.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2.6mm; }
+  ol.steps > li { display: grid; grid-template-columns: 8.5mm 1fr; gap: 3mm; align-items: start; }
+  .n { width: 8.5mm; height: 8.5mm; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700;
+    font-size: 11pt; display: flex; align-items: center; justify-content: center; }
+  .step h3 { margin: .6mm 0 .8mm; font-size: 10.6pt; color: var(--navy); }
+  .step p { margin: 0 0 .8mm; }
+  .step ul { margin: .3mm 0 0; padding-left: 4mm; }
+  .step li { margin: .35mm 0; }
+  .who { color: var(--muted); font-size: 8.4pt; font-weight: 600; letter-spacing: .03em; }
+  b.ui { font-weight: 600; color: var(--navy); background: var(--navy-soft); padding: 0 .9mm; border-radius: 1mm; white-space: nowrap; }
+  .flow { display: flex; flex-wrap: wrap; gap: 1mm; align-items: center; margin: .6mm 0 .6mm; font-size: 8.2pt; }
+  .flow span { border: 1px solid var(--rule); border-radius: 1mm; padding: .4mm 1.6mm; background: #fff; }
+  .flow i { color: var(--gold); font-style: normal; font-weight: 700; }
+  .warn { background: var(--warn-bg); border: 1px solid var(--warn-rule); border-radius: 2mm; padding: 2.4mm 3.4mm; }
+  .warn h2 { margin: 0 0 1mm; font-size: 8.4pt; letter-spacing: .08em; text-transform: uppercase; color: #7a5a17; }
+  .warn ul { margin: 0; padding-left: 4mm; columns: 2; column-gap: 7mm; }
+  .warn li { margin: .4mm 0; break-inside: avoid; }
+  footer { margin-top: auto; border-top: 1px solid var(--rule); padding-top: 2mm; color: var(--muted); font-size: 7.8pt;
+    display: flex; justify-content: space-between; gap: 4mm; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="eyebrow">ABF-FST Research Operations Centre · Expert panel</div>
+    <h1>Inviting the ABI experts: the process on one page</h1>
+    <p>Twelve experts rate the 16 proposed ABI indicators for relevance, clarity and observability (about 15–20 minutes).
+      Done by the PI or the Field Coordinator at <b>research.agribizframework.com</b> → <b>KII, experts &amp; documents → Expert panel</b>.</p>
+  </header>
+
+  <div class="before">
+    <div class="box">
+      <h2>Already in place</h2>
+      <ul>
+        <li>The ethics approval reference is recorded, so invitations are open.</li>
+        <li>The KoboToolbox expert questionnaire is connected; experts reach it only through the portal.</li>
+        <li>Invitations close by themselves once <b>12</b> experts have completed.</li>
+        <li>Each expert gets an Expert ID (E01, E02 …). The questionnaire carries only that ID, never their name.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2>The panel of 12, by area</h2>
+      <table class="panel">
+        <tr><td>Agricultural banking, credit, development finance</td><td>3</td></tr>
+        <tr><td>Agribusiness management, value-chain operations</td><td>3</td></tr>
+        <tr><td>Agricultural economics and financing policy</td><td>2</td></tr>
+        <tr><td>Measurement, statistics, research methods</td><td>2</td></tr>
+        <tr><td>Food systems, institutional policy, development</td><td>2</td></tr>
+        <tr class="total"><td>Total</td><td>12</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <ol class="steps">
+    <li><div class="n">1</div><div class="step">
+      <h3>Register the expert <span class="who">· PI or Field Coordinator</span></h3>
+      <p>On <b class="ui">Expert panel</b>, use <b class="ui">Register an expert</b>. Required: <b>Full name</b> and <b>Panel area</b>.
+        Also fill in position/title, institution and its category, years of relevant experience, phone, WhatsApp number,
+        email, and any <b>conflict of interest</b> they disclose. <b class="ui">Register</b> gives them their Expert ID; status
+        <b>Prospect (not yet invited)</b>.</p>
+    </div></li>
+
+    <li><div class="n">2</div><div class="step">
+      <h3>Send their personal link</h3>
+      <p>Open the expert's page. Under <b class="ui">Personal link</b>, choose <b class="ui">Send by</b> WhatsApp or Email, then
+        <b class="ui">Send the link</b>. The link and its 8-character code are <b>shown once</b>, so send straight away with one of:</p>
+      <ul>
+        <li><b class="ui">Send via WhatsApp</b> or <b class="ui">Open in email app</b> (from your own phone or email), or</li>
+        <li><b class="ui">Email from study address</b> or <b class="ui">Send by SMS</b> (the portal sends and shows whether it was delivered), or
+          <b class="ui">Copy message</b>.</li>
+      </ul>
+      <p>The status becomes <b>Invited</b>. The link is valid for <b>14 days</b>; if it doesn't open, the expert can enter the code on the portal.</p>
+    </div></li>
+
+    <li><div class="n">3</div><div class="step">
+      <h3>What the expert sees</h3>
+      <div class="flow"><span>Their link</span><i>→</i><span>Information for invited experts</span><i>→</i><span>Your consent</span><i>→</i><span>Open the questionnaire (KoboToolbox)</span><i>→</i><span>Thank you</span></div>
+      <p>The questionnaire opens only after they give consent on the portal. If they decline, no questionnaire is shown.</p>
+    </div></li>
+
+    <li><div class="n">4</div><div class="step">
+      <h3>Track progress</h3>
+      <p>The expert's page shows <b class="ui">Link history</b>: when each link was issued, on which channel, its status
+        (Sent → Opened → Consented → Questionnaire opened) and when it was first opened. When their ratings arrive from
+        KoboToolbox the expert moves to <b>Completed</b> by itself, and the panel count goes up.</p>
+    </div></li>
+
+    <li><div class="n">5</div><div class="step">
+      <h3>Follow up and fix problems</h3>
+      <ul>
+        <li><b>Not opened after 3–4 days:</b> a short, polite reminder by WhatsApp or email, from your own phone.</li>
+        <li><b>Link expired or lost:</b> <b class="ui">Send a new link (replaces the current one)</b>. The old link stops working.</li>
+        <li><b>Sent to the wrong person or number:</b> <b class="ui">Withdraw</b> the link, correct the details with <b class="ui">Edit</b>, then send again.</li>
+        <li><b>They decline by phone or message:</b> <b class="ui">Record that they declined</b>. No further link can be sent. Register a replacement in the <b>same panel area</b>.</li>
+      </ul>
+    </div></li>
+  </ol>
+
+  <div class="warn">
+    <h2>Keep in mind</h2>
+    <ul>
+      <li>One link per expert: never forward one expert's link to another.</li>
+      <li>Expert links are not renewed automatically (unlike the RAs' call lists). Send a new one if it runs out.</li>
+      <li>Participation is voluntary. They may skip questions or stop at any time.</li>
+      <li>Describe the task as rating proposed indicators. It does not assess them, their institution or any borrower.</li>
+      <li>Register only real experts. Delete any test record before inviting the panel.</li>
+      <li>Questions from experts go to Happyson Saina, 0773 943 709, abffst.research@gmail.com.</li>
+    </ul>
+  </div>
+
+  <footer>
+    <span>ABF-FST doctoral study · Chinhoyi University of Technology</span>
+    <span>Expert invitation process · 9 November 2026</span>
+  </footer>
+</div>
+</body>
+</html>

@@ -31,7 +31,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ABF-FST_Digital_
 # copy can be told apart from an earlier one. Deliberately not today's date
 # at build time: rebuilding an unchanged guide should not look like a new
 # revision.
-REVISION = "Revision 14 &mdash; 23 November 2026"
+REVISION = "Revision 15 &mdash; 26 November 2026"
 REVISION_NOTE = (
     "The documentary-evidence target is now 108 coded documents (PI, 25 October 2026), replacing the planned "
     "50&ndash;75 range: every register entry with a file was coded and submitted. Supersedes Revision 3 of "
@@ -61,7 +61,9 @@ REVISION_NOTE = (
     "record also shows which Research Assistant (calls) it is assigned to, and the PI and Field Coordinator can "
     "change it there; the KII Register shows and filters both. Revision 14: the PI can record that a research "
     "assistant found an organisation or informant and its contact; a completion is then credited to them, and the "
-    "record is never moved to anyone else."
+    "record is never moved to anyone else. "
+    "Revision 15 (26 November 2026): 15 more documents were coded and included, so the documentary target is "
+    "123 main-study documents, and the dashboards count 136 (123 main + 13 pilot)."
 )
 
 # ---------------------------------------------------------------- palette --
@@ -649,7 +651,7 @@ story.append(P(
 
 story.append(h2("5.1 Executive Dashboard"))
 story.append(P("The home screen for the PI, Field Coordinator, Analyst and Supervisor. "
-               "Overall progress against the 400 QUAN / 60 KII / 108 "
+               "Overall progress against the 400 QUAN / 60 KII / 123 "
                "document targets, days remaining to the data-lock date, and the "
                "lowest-filled strata (where fieldwork attention is most needed). Quick "
                "links across the top open the sub-dashboards your role can reach."))

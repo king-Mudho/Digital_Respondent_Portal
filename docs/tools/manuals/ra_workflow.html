@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Research Assistant Workflow</title>
+<style>
+  :root {
+    --navy: #1d2f4f; --navy-soft: #e9eef5; --gold: #b8862b; --ink: #1c2330; --muted: #5a6476;
+    --rule: #d5dce6; --warn-bg: #fdf6e9; --warn-rule: #e3c48a; --ok: #2f6b45; --ok-bg: #eef6f0; --no: #9b2c2c; --no-bg: #fbefee;
+  }
+  @page { size: A4; margin: 0 14mm 13mm;
+    @bottom-left { content: "ABF-FST · Research Assistant workflow, start to finish · 24 November 2026"; font: 7.4pt "Segoe UI", Arial, sans-serif; color: #5a6476; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.4pt "Segoe UI", Arial, sans-serif; color: #5a6476; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--ink);
+    font-family: "Segoe UI", Calibri, "Helvetica Neue", Arial, sans-serif; font-size: 9.8pt; line-height: 1.45; }
+  header.cover { background: var(--navy); color: #fff; margin: 0 -14mm 4mm; padding: 9mm 14mm 6mm; }
+  .eyebrow { color: #e3c48a; font-size: 7.8pt; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+  header.cover h1 { margin: 1.5mm 0 1.5mm; font-size: 19pt; line-height: 1.12; }
+  header.cover p { margin: 0; color: #c9d4e4; max-width: 170mm; }
+  b.ui { font-weight: 600; color: var(--navy); background: var(--navy-soft); padding: 0 1.2mm; border-radius: 1mm; white-space: nowrap; }
+  .flow { margin: 0 0 4mm; font-size: 8.6pt; line-height: 2.1; text-align: center; }
+  .flow span { border: 1px solid var(--rule); border-radius: 1mm; padding: .4mm 1.8mm; background: var(--navy-soft); color: var(--navy); font-weight: 600; white-space: nowrap; }
+  .flow i { color: var(--gold); font-style: normal; font-weight: 700; margin: 0 1mm; }
+  ol.steps { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 0 0 0 10mm; margin: 0 0 3.2mm; break-inside: avoid; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: .2mm; width: 6.4mm; height: 6.4mm; border-radius: 50%;
+    background: var(--navy); color: #fff; font-weight: 700; font-size: 9pt; display: flex; align-items: center; justify-content: center; }
+  ol.steps h3 { margin: 0 0 .8mm; font-size: 11pt; color: var(--navy); }
+  ol.steps p { margin: 0 0 1mm; }
+  ul { margin: .5mm 0 1mm; padding-left: 5mm; }
+  li li { margin: .5mm 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; margin: 3mm 0 2mm; }
+  .box { border: 1px solid var(--rule); border-radius: 2mm; padding: 2.4mm 3.4mm; break-inside: avoid; }
+  .box h4 { margin: 0 0 1mm; font-size: 8.2pt; letter-spacing: .08em; text-transform: uppercase; }
+  .yes { background: var(--ok-bg); border-color: #b9d6c2; } .yes h4 { color: var(--ok); }
+  .no { background: var(--no-bg); border-color: #e5bcbc; } .no h4 { color: var(--no); }
+  .pay { background: var(--warn-bg); border: 1px solid var(--warn-rule); border-radius: 2mm; padding: 2.4mm 3.4mm; margin: 2mm 0; }
+  .note { color: var(--muted); font-size: 8.8pt; margin-top: 2mm; }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="eyebrow">ABF-FST Research Operations Centre · Research Assistant (calls)</div>
+  <h1>Your workflow, from start to finish</h1>
+  <p>What a Research Assistant does with each company (questionnaire) or key informant (KII), from the moment it is
+    assigned to the moment the commission is paid.</p>
+</header>
+
+<div class="flow"><span>Assigned or found</span><i>→</i><span>Ask first</span><i>→</i><span>YES brings the link</span><i>→</i><span>Follow up &amp; log calls</span><i>→</i><span>Submitted</span><i>→</i><span>PI QA</span><i>→</i><span>US$2.50 credited</span></div>
+
+<ol class="steps">
+  <li>
+    <h3>Get the work</h3>
+    <p>Sign in at <b>research.agribizframework.com</b>. <b class="ui">My work</b> shows the companies and key informants
+      assigned to you, and the commission you have earned so far. Work reaches you in two ways:</p>
+    <ul>
+      <li>The PI assigns it to you.</li>
+      <li>You find an organisation and send its details to the PI. The PI registers it as <b>found by you</b>, so it
+        stays with you and is never moved to anyone else.</li>
+    </ul>
+  </li>
+  <li>
+    <h3>Ask first</h3>
+    <p>In <b class="ui">Communications</b>, open the conversation and click <b class="ui">Send the introduction (ask first)</b>.
+      It goes from the study WhatsApp number and asks whether they will take part. Nothing else is sent before they agree.</p>
+  </li>
+  <li>
+    <h3>Act on the reply</h3>
+    <ul>
+      <li><b>YES:</b> the portal sends their personal link automatically. The link leads to the consent page and, for the
+        questionnaire, the eligibility check. You don't need to send anything.</li>
+      <li><b>NO:</b> the record is marked declined. If they say no but share someone else's contact, tell the PI so that
+        person can be asked instead.</li>
+      <li><b>No reply:</b> phone them, and log every call on <b class="ui">Calls</b>, including calls from your own phone.</li>
+    </ul>
+  </li>
+  <li>
+    <h3>Follow up until it is done</h3>
+    <p>If a link is lost, expired or went to the wrong number, use <b class="ui">Send new link (replaces current)</b> and send
+      it from the study WhatsApp. Remind them politely until the questionnaire is submitted or the interview is held.</p>
+  </li>
+  <li>
+    <h3>Submission and QA</h3>
+    <p>The questionnaire is filled in on KoboToolbox and the portal records the submission. KIIs are completed through the
+      interview. The PI then reviews each completed one and marks it <b>QA passed</b>, <b>Query</b> or <b>Rejected</b>.
+      A Query may come back to you to sort out with the respondent.</p>
+  </li>
+  <li>
+    <h3>Get paid</h3>
+    <div class="pay">Each completion that passes QA earns <b>US$2.50</b>, shown on <b class="ui">My work</b>. Completions
+      still in QA show as <b>awaiting QA</b> and are not yet paid. Rejected ones earn nothing.</div>
+  </li>
+</ol>
+
+<div class="grid2">
+  <div class="box yes">
+    <h4>Always</h4>
+    <ul>
+      <li>Ask first, and send links from the study WhatsApp so delivery is recorded.</li>
+      <li>Log every call on Calls.</li>
+      <li>Send organisations you find to the PI to register in your name.</li>
+    </ul>
+  </div>
+  <div class="box no">
+    <h4>Never</h4>
+    <ul>
+      <li>Open a respondent's link yourself, or fill in the form for them.</li>
+      <li>Forward the link, or ask anyone else to answer on their behalf.</li>
+      <li>Keep creating new links. Each one cancels the last.</li>
+    </ul>
+  </div>
+</div>
+
+<p class="note">Questions? Message or call Happyson Saina on 0773943709. Every message, link and call is recorded against
+  your name.</p>
+
+</body>
+</html>

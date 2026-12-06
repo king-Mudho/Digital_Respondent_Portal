@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Sending a Personal Link</title>
+<style>
+  :root {
+    --navy: #1d2f4f; --navy-soft: #e9eef5; --gold: #b8862b; --ink: #1c2330; --muted: #5a6476;
+    --rule: #d5dce6; --warn-bg: #fdf6e9; --warn-rule: #e3c48a; --ok: #2f6b45; --ok-bg: #eef6f0; --no: #9b2c2c; --no-bg: #fbefee;
+  }
+  @page { size: A4; margin: 12mm 14mm 13mm;
+    @bottom-left { content: "ABF-FST · Sending a personal link from Communications · 24 November 2026"; font: 7.4pt "Segoe UI", Arial, sans-serif; color: #5a6476; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.4pt "Segoe UI", Arial, sans-serif; color: #5a6476; }
+  }
+  @page :first { margin-top: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--ink);
+    font-family: "Segoe UI", Calibri, "Helvetica Neue", Arial, sans-serif; font-size: 9.6pt; line-height: 1.42; }
+  header.cover { background: var(--navy); color: #fff; margin: 0 -14mm; padding: 9mm 14mm 6mm; }
+  .eyebrow { color: #e3c48a; font-size: 7.8pt; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+  header.cover h1 { margin: 1.5mm 0 1.5mm; font-size: 19pt; line-height: 1.12; }
+  header.cover p { margin: 0; color: #c9d4e4; max-width: 170mm; }
+  h2 { font-size: 12.6pt; color: var(--navy); margin: 5mm 0 1.6mm; padding-bottom: 1mm; border-bottom: 2px solid var(--navy); }
+  h2 .num { color: var(--gold); margin-right: 2mm; }
+  p { margin: 0 0 1.6mm; }
+  ul { margin: 0 0 1.6mm; padding-left: 5mm; }
+  li { margin: .5mm 0; }
+  b.ui { font-weight: 600; color: var(--navy); background: var(--navy-soft); padding: 0 1.2mm; border-radius: 1mm; white-space: nowrap; }
+  ol.steps { list-style: none; padding: 0; margin: 0 0 1mm; counter-reset: s; }
+  ol.steps > li { counter-increment: s; position: relative; padding-left: 8.5mm; margin: 1.6mm 0; break-inside: avoid; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: .1mm; width: 5.6mm; height: 5.6mm; border-radius: 50%;
+    background: var(--navy); color: #fff; font-weight: 700; font-size: 8.2pt; display: flex; align-items: center; justify-content: center; }
+  .note { color: var(--muted); font-size: 8.8pt; }
+  .warn { background: var(--warn-bg); border: 1px solid var(--warn-rule); border-radius: 2mm; padding: 2.4mm 3.4mm; margin: 2mm 0; break-inside: avoid; }
+  .warn h4, .box h4 { margin: 0 0 1mm; font-size: 8.2pt; letter-spacing: .08em; text-transform: uppercase; color: #7a5a17; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; margin: 2mm 0; }
+  .box { border: 1px solid var(--rule); border-radius: 2mm; padding: 2.4mm 3.4mm; break-inside: avoid; }
+  .yes { background: var(--ok-bg); border-color: #b9d6c2; } .yes h4 { color: var(--ok); }
+  .no { background: var(--no-bg); border-color: #e5bcbc; } .no h4 { color: var(--no); }
+  .flow { margin: 1mm 0 2mm; font-size: 8.6pt; line-height: 2; }
+  .flow span { border: 1px solid var(--rule); border-radius: 1mm; padding: .3mm 1.5mm; background: #fff; white-space: nowrap; }
+  .flow i { color: var(--gold); font-style: normal; font-weight: 700; margin: 0 1mm; }
+  table { width: 100%; border-collapse: collapse; margin: 1mm 0 2mm; font-size: 8.9pt; }
+  th { text-align: left; background: var(--navy); color: #fff; font-weight: 600; padding: 1.4mm 2.2mm; font-size: 8.4pt; }
+  td { padding: 1.4mm 2.2mm; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  tbody tr:nth-child(even) td { background: #f7f9fc; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  .page-break { break-before: page; }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="eyebrow">ABF-FST Research Operations Centre · Research Assistant (calls)</div>
+  <h1>Sending a personal link from Communications</h1>
+  <p>How to send a company or key informant their personal study link from the <b>study WhatsApp number</b>, and how to
+    send a <b>new link</b> when the old one was lost, expired or went to the wrong person. Everything starts in
+    <b>Communications</b>.</p>
+</header>
+
+<h2><span class="num">1</span>Before you start</h2>
+<ul>
+  <li>Sign in at <b>research.agribizframework.com</b>. You only see the companies and key informants assigned to you.</li>
+  <li>Each personal link belongs to <b>one</b> company or informant. Only they may open it and answer. Never open it
+    yourself, never answer for them and never forward it to anyone else.</li>
+  <li>If they have <b>never been contacted</b>, ask first (section 2, step 3). When they reply <b>YES</b>, the portal sends their
+    link automatically, so you don't need to send one yourself.</li>
+</ul>
+<div class="flow"><span>Communications</span><i>→</i><span>Find them</span><i>→</i><span>Open the chat</span><i>→</i><span>Send an invitation</span><i>→</i><span>Send invitation</span><i>→</i><span>Send WhatsApp from the portal</span></div>
+
+<h2><span class="num">2</span>Send a personal link for the first time</h2>
+<ol class="steps">
+  <li>Open <b class="ui">Communications</b> from the menu.</li>
+  <li>In <b class="ui">Search organisation, person or ID</b>, type the company name, the person or the ID (for example
+    <b>SID-2026-000897</b> or <b>KII-0240</b>). Click the result to open the conversation.</li>
+  <li>Look at the message box at the bottom, on the <b class="ui">WhatsApp</b> tab.
+    <ul>
+      <li>If they have <b>not been asked yet</b>, click <b class="ui">Send the introduction (ask first)</b>. It goes from
+        the study number and asks whether they will take part. Their <b>YES</b> brings the link automatically, so you can
+        stop here.</li>
+      <li>If they have <b>already agreed</b>, or asked for the link, click <b class="ui">Send an invitation →</b>. This opens
+        their own page: the case page for a questionnaire, or the KII record page for an interview.</li>
+    </ul>
+  </li>
+  <li>On that page, find <b class="ui">Invitations</b> (questionnaire) or <b class="ui">Invite (self-service link)</b>
+    (KII). Set <b class="ui">Channel</b> to <b>WHATSAPP</b> and click <b class="ui">Send invitation</b> (questionnaire)
+    or <b class="ui">Send link</b> (KII).</li>
+  <li>The link appears <b>once</b>. Click <b class="ui">Send WhatsApp from the portal</b>. It goes from the
+    <b>study WhatsApp number</b>, and the portal records whether it was delivered and read.</li>
+  <li>If they also have an email address, click <b class="ui">Email from study address</b> too. It is the same link.</li>
+  <li>Go back to <b class="ui">Communications</b> and reopen the conversation. The invitation should show in the
+    timeline, then <b>Delivered</b>, then <b>Read</b>.</li>
+</ol>
+<div class="warn">
+  <h4>Send it before you leave the page</h4>
+  The link is shown only once. If you leave or refresh the page before sending it, it can't be shown again, and you
+  would have to create a new one (section 3).
+</div>
+
+<div class="page-break"></div>
+
+<h2><span class="num">3</span>Resend a new link from the study WhatsApp</h2>
+<p>Use this when the respondent says the link <b>expired</b>, they <b>lost</b> it, it went to the <b>wrong number</b>,
+  or it <b>never arrived</b>. A new link replaces the old one, which stops working.</p>
+<ol class="steps">
+  <li>In <b class="ui">Communications</b>, search for them and open the conversation.</li>
+  <li>Check the latest messages first. If they have <b>already completed</b> the questionnaire or interview, don't send a
+    new link.</li>
+  <li>Click <b class="ui">Send an invitation →</b> to open their page.</li>
+  <li>Click <b class="ui">Send new invitation (replaces current)</b> (questionnaire) or
+    <b class="ui">Send new link (replaces current)</b> (KII). For a questionnaire the portal asks you to confirm. Click
+    <b class="ui">Replace it</b>.</li>
+  <li>Click <b class="ui">Send WhatsApp from the portal</b> straight away. The new link goes from the study number.</li>
+  <li>Back in <b class="ui">Communications</b>, confirm the new invitation shows <b>Delivered</b>. If they wrote to the study
+    number in the last 24 hours, you can also type a short note in the message box, such as
+    <i>"We have sent you a new link. The earlier one no longer works."</i></li>
+</ol>
+
+<div class="grid2">
+  <div class="box yes">
+    <h4>Do</h4>
+    <ul>
+      <li>Send from the <b>study WhatsApp</b> with <b class="ui">Send WhatsApp from the portal</b>, so delivery is recorded.</li>
+      <li>Log every phone call on <b>Calls</b>, including calls from your own phone.</li>
+      <li>Send one link per company. Replace it only when it was lost, expired or went to the wrong person.</li>
+    </ul>
+  </div>
+  <div class="box no">
+    <h4>Never</h4>
+    <ul>
+      <li>Open a respondent's link yourself, or fill in the form for them.</li>
+      <li>Ask a friend, colleague or another RA to answer on their behalf.</li>
+      <li>Create new links again and again. Each one cancels the last, and the respondent gets confused.</li>
+    </ul>
+  </div>
+</div>
+
+<h2><span class="num">4</span>If something doesn't work</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What it means, and what to do</th></tr></thead>
+  <tbody>
+    <tr><td>"WhatsApp only allows a written message within 24 hours…"</td><td>You can't type a free message until they write to the study number. Use <b class="ui">Send the introduction (ask first)</b> or <b class="ui">Send an invitation →</b>: both still work.</td></tr>
+    <tr><td>"No mobile number is recorded"</td><td>Add their WhatsApp number on their page under the contact details, or phone them and ask for it.</td></tr>
+    <tr><td>Message stays on <b>Sent</b>, or shows <b>Failed</b></td><td>The number may not be on WhatsApp. Phone them, confirm the number, correct it, then resend.</td></tr>
+    <tr><td>No invitation button on their page</td><td>The case is closed (completed, declined or replaced). Ask the PI before doing anything else.</td></tr>
+  </tbody>
+</table>
+<p class="note">Questions? Message or call Happyson Saina on 0773943709. Every link you create and send is recorded against
+  your name, and your completions count once they pass QA.</p>
+
+</body>
+</html>

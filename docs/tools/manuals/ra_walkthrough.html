@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>RA Calls Walkthrough</title>
+<style>
+  :root {
+    --navy: #1d2f4f; --navy-soft: #e9eef5; --gold: #b8862b; --ink: #1c2330; --muted: #5a6476;
+    --rule: #d5dce6; --warn-bg: #fdf6e9; --warn-rule: #e3c48a; --ok: #2f6b45; --ok-bg: #eef6f0; --no: #9b2c2c; --no-bg: #fbefee;
+  }
+  @page { size: A4; margin: 14mm 15mm 15mm;
+    @bottom-left { content: "ABF-FST · Research Assistant (calls) walkthrough · 11 November 2026"; font: 7.6pt "Segoe UI", Arial, sans-serif; color: #5a6476; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.6pt "Segoe UI", Arial, sans-serif; color: #5a6476; }
+  }
+  @page :first { margin-top: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--ink);
+    font-family: "Segoe UI", Calibri, "Helvetica Neue", Arial, sans-serif; font-size: 9.8pt; line-height: 1.45; }
+  header.cover { background: var(--navy); color: #fff; margin: 0 -15mm; padding: 11mm 15mm 8mm; }
+  .eyebrow { color: #e3c48a; font-size: 8pt; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+  header.cover h1 { margin: 2mm 0 2mm; font-size: 22pt; line-height: 1.12; text-wrap: balance; }
+  header.cover p { margin: 0; color: #c9d4e4; max-width: 160mm; }
+  .toc { display: flex; flex-wrap: wrap; gap: 1.5mm 5mm; margin-top: 4mm; font-size: 8.4pt; color: #e4eaf3; }
+  .toc span b { color: #e3c48a; font-weight: 700; margin-right: 1mm; }
+  h2 { font-size: 14pt; color: var(--navy); margin: 7mm 0 2mm; padding-bottom: 1.2mm; border-bottom: 2px solid var(--navy); }
+  h2 .num { color: var(--gold); margin-right: 2mm; }
+  h3 { font-size: 10.6pt; color: var(--navy); margin: 4mm 0 1.2mm; }
+  p { margin: 0 0 2mm; }
+  ul, ol { margin: 0 0 2mm; padding-left: 5mm; }
+  li { margin: .6mm 0; }
+  .lead { font-size: 10.6pt; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+  .box { border: 1px solid var(--rule); border-radius: 2mm; padding: 3mm 3.6mm; break-inside: avoid; }
+  .box h4 { margin: 0 0 1.2mm; font-size: 8.4pt; letter-spacing: .08em; text-transform: uppercase; color: var(--navy); }
+  .stat { font-size: 20pt; font-weight: 700; color: var(--navy); line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat small { font-size: 9pt; color: var(--muted); font-weight: 600; }
+  .say { background: var(--navy-soft); border-left: 3px solid var(--navy); border-radius: 0 2mm 2mm 0; padding: 2.6mm 3.6mm; margin: 1.5mm 0 2.5mm; font-style: italic; break-inside: avoid; }
+  .say b { font-style: normal; }
+  .warn { background: var(--warn-bg); border: 1px solid var(--warn-rule); border-radius: 2mm; padding: 2.8mm 3.6mm; margin: 2mm 0 3mm; break-inside: avoid; }
+  .warn h4 { margin: 0 0 1mm; font-size: 8.4pt; letter-spacing: .08em; text-transform: uppercase; color: #7a5a17; }
+  .yes { background: var(--ok-bg); border: 1px solid #b9d6c2; }
+  .yes h4 { color: var(--ok); }
+  .no { background: var(--no-bg); border: 1px solid #e5bcbc; }
+  .no h4 { color: var(--no); }
+  table { width: 100%; border-collapse: collapse; margin: 1mm 0 3mm; font-size: 9.2pt; }
+  th { text-align: left; background: var(--navy); color: #fff; font-weight: 600; padding: 1.6mm 2.4mm; font-size: 8.6pt; }
+  td { padding: 1.6mm 2.4mm; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  tr { break-inside: avoid; }
+  tbody tr:nth-child(even) td { background: #f7f9fc; }
+  td:first-child { font-weight: 600; }
+  b.ui { font-weight: 600; color: var(--navy); background: var(--navy-soft); padding: 0 1.2mm; border-radius: 1mm; white-space: nowrap; }
+  .chip { display: inline-block; border: 1px solid var(--rule); border-radius: 3mm; padding: 0 2mm; font-size: 8.6pt; background: #fff; white-space: nowrap; }
+  ol.steps { list-style: none; padding: 0; counter-reset: s; }
+  ol.steps > li { counter-increment: s; position: relative; padding-left: 9mm; margin: 2mm 0; break-inside: avoid; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: .2mm; width: 6mm; height: 6mm; border-radius: 50%;
+    background: var(--navy); color: #fff; font-weight: 700; font-size: 8.6pt; display: flex; align-items: center; justify-content: center; }
+  .flow { margin: 1mm 0 2.5mm; font-size: 8.8pt; line-height: 2; }
+  .flow span { border: 1px solid var(--rule); border-radius: 1mm; padding: .4mm 1.6mm; background: #fff; white-space: nowrap; }
+  .flow i { color: var(--gold); font-style: normal; font-weight: 700; margin: 0 1mm; }
+  .page-break { break-before: page; }
+  .muted { color: var(--muted); }
+  .sign { margin-top: 3mm; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6mm; font-size: 8.6pt; color: var(--muted); }
+  .sign div { border-top: 1px solid var(--ink); padding-top: 1mm; margin-top: 9mm; }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="eyebrow">ABF-FST Research Operations Centre · Research Assistant (calls)</div>
+  <h1>Your walkthrough: the study, the call and the portal</h1>
+  <p>Read this before your first call. It explains what the study is about in words you can use with respondents,
+    how a call goes from hello to a submitted questionnaire, and how your work is credited to you.</p>
+  <div class="toc">
+    <span><b>1</b>The study</span><span><b>2</b>Words to use, words to avoid</span><span><b>3</b>Who you call</span>
+    <span><b>4</b>What they answer</span><span><b>5</b>Your day in the portal</span><span><b>6</b>The call, step by step</span>
+    <span><b>7</b>Their questions, your answers</span><span><b>8</b>How you are credited</span><span><b>9</b>Rules that never bend</span>
+  </div>
+</header>
+
+<h2><span class="num">1</span>The study in plain words</h2>
+<p class="lead"><b>Developing and Validating the Agribusiness Bankability Framework for Food Systems Transformation through
+  Novel Financing Models in Zimbabwe (ABF-FST)</b> is a doctoral study by <b>Happyson Saina</b> at <b>Chinhoyi University
+  of Technology</b>, supervised by Dr L. Chikazhe and Dr J. Kanyepe. It has ethics clearance from the University
+  (Research Ethics Clearance Letter, Annex 19, Form GRSD 17 SEBS/06/2025).</p>
+<p><b>The question it asks:</b> what makes an agribusiness in Zimbabwe better prepared for financing and investment, and
+  how can new ways of financing (contract farming, value-chain finance, digital payments, aggregation and others)
+  help the food system develop? The study builds a framework from what organisations themselves report, then tests
+  whether it holds up.</p>
+<p><b>Why it matters:</b> many agribusinesses struggle to get the finance they need to grow. Understanding what lenders
+  and investors look for, and what businesses already do well, helps improve how agricultural financing works in
+  the country. The findings are for policy and practice, shared in combined form.</p>
+
+<div class="grid3">
+  <div class="box"><h4>Questionnaire</h4><div class="stat">400 <small>organisations</small></div>
+    <p class="muted" style="margin:1.5mm 0 0">One senior person answers for each selected agribusiness. About 15–25 minutes.</p></div>
+  <div class="box"><h4>Key informant interviews</h4><div class="stat">60 <small>informants</small></div>
+    <p class="muted" style="margin:1.5mm 0 0">Experts from finance, government, development partners, associations and research. 30–45 minutes.</p></div>
+  <div class="box"><h4>Documents</h4><div class="stat">121 <small>coded</small></div>
+    <p class="muted" style="margin:1.5mm 0 0">Policies, reports and platforms, analysed by the documentary team. Not your work.</p></div>
+</div>
+
+<h3>Explain it in thirty seconds</h3>
+<div class="say">"I'm calling from the ABF-FST research team at Chinhoyi University of Technology. We're studying how agribusinesses
+  in Zimbabwe can become better prepared for finance and investment. Your organisation was selected to take part.
+  It's voluntary, takes about 15 to 25 minutes, and it's for research only: there's no score or financing decision,
+  and individual answers are never shared with any lender."</div>
+
+<div class="warn"><h4>The most important thing to get right</h4>
+  This is a <b>university research study</b>, not a bank, a loan scheme or a funding programme. Nobody gets a score, a
+  rating or a decision from taking part, and nobody's answers go to a lender. If a respondent leaves the call thinking
+  that taking part could get them a loan, the call has gone wrong, however many questions they answered.</div>
+
+<h2><span class="num">2</span>Words to use, words to avoid</h2>
+<div class="grid2">
+  <div class="box yes"><h4>Say</h4>
+    <ul>
+      <li>"a research study", "a doctoral study at Chinhoyi University of Technology"</li>
+      <li>"a questionnaire about your organisation"</li>
+      <li>"how prepared agribusinesses are for finance and investment"</li>
+      <li>"for research only", "voluntary", "you can stop at any time"</li>
+      <li>"reported only in combined, anonymised form"</li>
+      <li>"no score, rating or financing decision"</li>
+    </ul></div>
+  <div class="box no"><h4>Never say, even as a joke</h4>
+    <ul>
+      <li>"approved" or "loan approval"</li>
+      <li>"credit rating" or "bankability score"</li>
+      <li>"guarantee", or anything that sounds like a promise</li>
+      <li>"this will help you get a loan or funding"</li>
+      <li>"the bank / the lender wants to know"</li>
+      <li>"you have to", "you must", "everyone else has done it"</li>
+    </ul></div>
+</div>
+<p class="muted">The framework is still being tested: that is the point of the study. Saying it rates or approves anyone would be
+  untrue, and would break the conditions of the ethics clearance.</p>
+
+<h2><span class="num">3</span>Who you call</h2>
+<p>Your list on <b class="ui">My work</b> and <b class="ui">Calls</b> holds only the people assigned to you. There are two kinds.</p>
+<table>
+  <thead><tr><th style="width:22%">On your list as</th><th style="width:40%">Who they are</th><th>Who should answer</th></tr></thead>
+  <tbody>
+    <tr><td>Main 400 <span class="muted">(or Main 400 reserve)</span></td>
+      <td>A selected agribusiness: farm, processor, input supplier, trader, exporter, aggregator and so on. A <b>reserve</b> is a
+        matched organisation that has taken the place of one that could not take part.</td>
+      <td>One senior person who can answer for the organisation as a whole: Owner / Founder, CEO / Managing Director,
+        Finance / Credit / Risk, Operations, Strategy / Business Development, Supply Chain / Commercial, or another
+        senior manager.</td></tr>
+    <tr><td>KII <span class="muted">(Core 60, Reserve 30)</span></td>
+      <td>A key informant: someone whose job gives them an expert view of agribusiness financing, for example in a bank,
+        microfinance or development finance institution, a ministry or regulator, a development partner or NGO, a
+        farmers' union or association, an insurer or fintech, or a research body.</td>
+      <td>The named person. If they send you to a colleague, record who that is (see section 7).</td></tr>
+  </tbody>
+</table>
+<p>If the person who answers isn't senior enough, don't interview them. Ask politely who the right person is and when to
+  reach them, and log it. A junior answer for the organisation is worse than no answer.</p>
+
+<h2><span class="num">4</span>What they answer</h2>
+<h3>The questionnaire (Main 400): about 15–25 minutes</h3>
+<p>It is the <b>ABF-FST Main Study Questionnaire</b> on KoboToolbox. Most questions are multiple choice or rating
+  scales, with a few short text answers. In order:</p>
+<table>
+  <thead><tr><th style="width:30%">Section</th><th>What it covers, in words you can use</th></tr></thead>
+  <tbody>
+    <tr><td>1 · Eligibility and consent</td><td>Who is answering and their agreement to take part.</td></tr>
+    <tr><td>2 · Profile</td><td>The respondent's role and the organisation: what it does, its size, where it works.</td></tr>
+    <tr><td>3 · Novel financing models</td><td>Which newer ways of financing the organisation knows or uses, such as contract farming, value-chain or input finance, digital finance.</td></tr>
+    <tr><td>4A–4F · How the organisation runs</td><td>Governance and risk management; how reliable its contracts are; how predictable its cash flow is; its financial discipline; its digital transaction records; its aggregation and delivery records.</td></tr>
+    <tr><td>Digital readiness · Aggregation</td><td>How ready it is to use digital tools, and its ability to work with and aggregate farmers or suppliers.</td></tr>
+    <tr><td>7 · Institutional environment</td><td>The rules, institutions and support around it: policy, regulation, markets.</td></tr>
+    <tr><td>Food systems transformation</td><td>How it contributes to a stronger food system.</td></tr>
+    <tr><td>9 · Validation questions</td><td>Questions that help test the framework itself. They are about the framework, not a test of the respondent.</td></tr>
+    <tr><td>10 · Optional evidence</td><td>Optional extra detail, asked only of some respondents. They may skip it.</td></tr>
+  </tbody>
+</table>
+<div class="say">"There are no right or wrong answers. We want your honest view of how your organisation works. You can skip any question."</div>
+
+<h3>The key informant interview (KII): 30–45 minutes, or 12–15 for the short form</h3>
+<div class="flow"><span>A · Consent</span><i>→</i><span>Interview format</span><i>→</i><span>B · Core questions, for everyone</span><i>→</i><span>C · One or two modules for their field</span><i>→</i><span>E · Closing and evidence</span></div>
+<p>Part C has a module for each kind of informant (finance providers; government and regulators; agribusinesses; farmer
+  organisations; insurance, fintech and digital platforms; development partners; researchers and associations). Choose
+  only the one or two that fit them. The <b>Executive Short Form</b> (part D, 12–15 minutes) is only for genuinely busy
+  senior people; record that it was used.</p>
+<div class="warn"><h4>Recording needs its own yes</h4>
+  Agreeing to the interview is not agreeing to be recorded. Ask separately. If they say no, take notes only with their
+  permission, and leave the recording box unticked.</div>
+
+<h2><span class="num">5</span>Your day in the portal</h2>
+<p>Sign in at <b>research.agribizframework.com/admin</b>. You land on <b class="ui">My work</b>. The sidebar also has
+  <b class="ui">Calls</b>, <b class="ui">Follow-ups</b>, <b class="ui">Communications</b>, <b class="ui">Appointments</b> and the
+  Main-400 register, showing only your people.</p>
+<table>
+  <thead><tr><th style="width:22%">Screen</th><th>What you use it for</th></tr></thead>
+  <tbody>
+    <tr><td>My work</td><td>Everyone assigned to you, closest to finishing first, and the completions credited to you. Start here each morning.</td></tr>
+    <tr><td>Calls</td><td>Your call sheet. Each card shows the organisation, the people and numbers, how far they got, the calls already made, and the buttons <b class="ui">Fill in with them now</b> (Main 400), <b class="ui">Interview them now</b> (KII) and <b class="ui">Log a call</b>.</td></tr>
+    <tr><td>Appointments</td><td>Times people asked to be called back. Call at the time you agreed.</td></tr>
+    <tr><td>Follow-ups</td><td>Reminders due for people who haven't finished.</td></tr>
+    <tr><td>Communications</td><td>WhatsApp, SMS and email with your people, what they wrote back, and resending their link.</td></tr>
+  </tbody>
+</table>
+<h3>Reading a card on the Calls sheet</h3>
+<p>The stage tells you where they stopped, so you know what to say:</p>
+<table>
+  <thead><tr><th style="width:26%">Stage</th><th>What it means</th><th style="width:36%">Your opening</th></tr></thead>
+  <tbody>
+    <tr><td>Assigned, no link yet</td><td>Nobody has invited them.</td><td>A full introduction (section 6). Fill it in with them, or send the link from their page.</td></tr>
+    <tr><td>Not opened</td><td>They were sent a link but never opened it.</td><td>"We sent you a link on [date]; did it reach you?"</td></tr>
+    <tr><td>Opened</td><td>They opened it and stopped before agreeing.</td><td>"You had a look at the study. Did you have any questions?"</td></tr>
+    <tr><td>Consented</td><td>They agreed but haven't started.</td><td>"Thank you for agreeing. Shall we go through it together now?"</td></tr>
+    <tr><td>Started</td><td>They began the questionnaire and stopped.</td><td>"You were part-way through. I can help you finish in a few minutes."</td></tr>
+  </tbody>
+</table>
+<p class="muted">The links on your list are renewed automatically every morning at 05:30, so the link they already have keeps working.
+  If a card still says the link has expired, use <b class="ui">Fill in with them now</b> or send a new link from their page.</p>
+
+<h2><span class="num">6</span>The call, step by step</h2>
+<ol class="steps">
+  <li><b>Before you dial.</b> Read the card: stage, previous calls and their outcomes, any appointment. Use the study phone
+    or the study WhatsApp only, never your personal number.</li>
+  <li><b>Introduce yourself.</b> <span class="say" style="display:block">"Good morning. My name is [name], from the ABF-FST research team at Chinhoyi
+    University of Technology. May I speak to [name / the managing director]?"</span></li>
+  <li><b>Explain the study</b> in thirty seconds (section 1). Pause and let them ask.</li>
+  <li><b>Check you have the right person.</b> "Are you the best person to answer for [organisation], for example the owner,
+    managing director, or head of finance or operations?" If not, ask who is and log it.</li>
+  <li><b>Let them choose how to take part.</b>
+    <ul>
+      <li><b>Now, with you:</b> go to step 6.</li>
+      <li><b>Themselves, later:</b> confirm they have the link (resend it from <b class="ui">Communications</b> if needed). Log the call.</li>
+      <li><b>Another time:</b> agree a day and time, log the call as <b>Rescheduled</b> with that time, and call back then.</li>
+      <li><b>No:</b> thank them, don't argue and don't ask twice. Log <b>Refused</b> with their words (step 8).</li>
+    </ul></li>
+  <li><b>Read them the participant information</b> before any question: who is doing the study, what it involves, that it
+    is voluntary and they can stop at any time, that there is no score and answers never go to a lender, that contact
+    details are kept separate and results are anonymised, and the contact for questions (Happyson Saina, 0773 943 709).
+    Then ask: <span class="say" style="display:block">"Do you agree to take part?"</span></li>
+  <li><b>Only after a clear yes,</b> select <b class="ui">Fill in with them now</b> (or <b class="ui">Interview them now</b> for a KII). Choose
+    <b>Phone call</b> or <b>WhatsApp call</b>, type their <b>Full name</b>, choose their role, tick
+    <b>"I read them the participant information and they agreed, voluntarily, to take part."</b> (for a KII, tick the
+    recording box only if they agreed to recording) and select <b class="ui">Record consent and open the form</b>.</li>
+  <li><b>Go through the form with them.</b> Read each question as written, read the answer options, and record what
+    <i>they</i> say. Don't suggest answers or interpret for them. At the end select <b>Submit</b>, not Save Draft,
+    and wait for the banner saying it <b>was successfully submitted</b>.</li>
+  <li><b>Log the call.</b> <b class="ui">Log a call</b> → choose what happened (Reached, No answer, Wrong number,
+    Refused, Rescheduled, Completed) → a short, factual note → <b class="ui">Save call</b>. Log every call, including
+    the ones nobody answered.</li>
+</ol>
+<div class="warn"><h4>Always open the form from the portal</h4>
+  A questionnaire opened any other way, for example from a saved KoboToolbox page, can't be matched to the organisation
+  or credited to you, and is set aside.</div>
+
+<h2><span class="num">7</span>Their questions, your answers</h2>
+<table>
+  <thead><tr><th style="width:34%">They ask or say</th><th>You say or do</th></tr></thead>
+  <tbody>
+    <tr><td>"How did you get my number?"</td><td>"Your organisation was selected from the study's sampling register of agribusinesses in Zimbabwe." If they want more, give them Happyson Saina's contact.</td></tr>
+    <tr><td>"Is this genuine?"</td><td>"It's a Chinhoyi University of Technology study with ethics clearance. Our links always start with research.agribizframework.com/i/, and the information page lets you open the clearance letters. We never ask for passwords, bank details or payment. You can also call Happyson Saina on 0773 943 709."</td></tr>
+    <tr><td>"Will this affect our finance?"</td><td>"No. The study produces no score, rating or financing decision, and answers are never shared with any lender."</td></tr>
+    <tr><td>"What do we get out of it?"</td><td>"It's voluntary academic research, so there's no payment or financial benefit. The findings aim to improve how agribusiness financing works in Zimbabwe. When you finish, you can ask to receive a summary of the findings."</td></tr>
+    <tr><td>"How long will it take?"</td><td>"About 15 to 25 minutes." For a KII: "about 30 to 45 minutes, or a 15-minute short version if you're pressed for time."</td></tr>
+    <tr><td>"Is it confidential?"</td><td>"Yes. Your name and contact details are kept separately from your answers, and results are only reported combined and anonymised."</td></tr>
+    <tr><td>"Some of my information was already filled in."</td><td>"We sometimes look up information that is already public, so we don't ask for facts on record. You can confirm it, correct it, or skip that step. Your answers always come first."</td></tr>
+    <tr><td>"I'm not the right person."</td><td>"Who would be the best person, and how can I reach them?" Record the name and number on the call note, so the study can contact them.</td></tr>
+    <tr><td>"No" but gives someone else's contact</td><td>Thank them, and record the new person and number in your note. A no that names someone else is a referral, not the end.</td></tr>
+    <tr><td>"Can I stop halfway?"</td><td>"Yes, at any time. If you'd like to finish later, I can call you back."</td></tr>
+    <tr><td>"I already filled it in."</td><td>Thank them, check the card's stage, and don't fill it in again. Log the call.</td></tr>
+    <tr><td>"Please don't contact us again."</td><td>"Of course. Thank you for your time." Log <b>Refused</b> with their words and tell the Field Coordinator the same day. Never call again.</td></tr>
+  </tbody>
+</table>
+<p class="muted">If you don't know an answer, say so and offer the PI's contact: never guess, and never promise anything the study can't give.</p>
+
+<h2><span class="num">8</span>How your work is credited</h2>
+<p>You are paid per completed submission credited to you. A completion is credited to one Research Assistant only:</p>
+<div class="grid2">
+  <div class="box"><h4>Administered</h4>
+    <p style="margin:0">You filled in the form with them, opened with <b class="ui">Fill in with them now</b> or <b class="ui">Interview them now</b>.
+      The form carries a stamp only the portal can create, so it is credited to you automatically.</p></div>
+  <div class="box"><h4>Assisted</h4>
+    <p style="margin:0">They submitted on their own link, and the last call or message from a Research Assistant in the
+      <b>14 days</b> before they submitted was yours. Calls count only if you logged them.</p></div>
+</div>
+<p>Your totals are on <b class="ui">My work</b> under <b>Completions credited to you</b>. Only the PI can change a credit,
+  with a written reason. Three ways to lose a credit you earned:</p>
+<ul>
+  <li>not logging the call that made the difference;</li>
+  <li>opening the questionnaire from anywhere except the portal;</li>
+  <li>sending messages from your personal WhatsApp instead of through the portal or the study number.</li>
+</ul>
+
+<h2><span class="num">9</span>Rules that never bend</h2>
+<div class="grid2">
+  <div class="box"><h4>People</h4>
+    <ul style="margin:0">
+      <li>Consent comes before the first question, every time.</li>
+      <li>No pressure, no promises, no hints of benefit or consequence.</li>
+      <li>A no is final. A withdrawal is reported the same day.</li>
+      <li>Be polite and patient, in the language they prefer, during working hours or at the time they chose.</li>
+    </ul></div>
+  <div class="box"><h4>Data</h4>
+    <ul style="margin:0">
+      <li>Use only the portal, KoboToolbox and the study WhatsApp number.</li>
+      <li>Don't save respondents in your phone, add them to groups, or screenshot their details.</li>
+      <li>Never forward one organisation's link to another.</li>
+      <li>Record the truth: never log a call, consent or completion that didn't happen.</li>
+    </ul></div>
+</div>
+<div class="warn"><h4>Who to contact</h4>
+  Day-to-day questions: your Field Coordinator. Ethics, consent, complaints, a lost device or anything serious:
+  <b>Happyson Saina (PI), 0773 943 709, abffst.research@gmail.com</b>. Fieldwork data is locked on 15 January 2027.</div>
+
+<p style="margin-top:4mm"><b>I have read this walkthrough and will follow it.</b></p>
+<div class="sign"><div>Name</div><div>Signature</div><div>Date</div></div>
+
+</body>
+</html>
