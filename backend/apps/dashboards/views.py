@@ -89,7 +89,9 @@ class ExecutiveDashboardView(APIView):
         passed = KIIRecord.objects.filter(status=KIIStatus.COMPLETED, qa_status=KIIQAStatus.QA_PASSED)
         late = [r for r in KIIRecord.objects.filter(status=KIIStatus.COMPLETED) if after_target(r)]
         late_ids = {r.pk for r in late}
-        kii_completed = passed.exclude(pk__in=late_ids).count()
+        # PI, 6 Dec 2026: interviews that arrived after KIIs closed still count once they pass QA (KII_TARGET raised
+        # to match), so the tile reads 63 main + 7 pilot = 70. kii_after_target says how many of them came late.
+        kii_completed = passed.count()
         documents_coded = DocumentRecord.objects.filter(qa_status=DocumentQAStatus.INCLUDED).count()
         pilot = pilot_counts()
         days_remaining = (settings.DATA_LOCK_DATE - date.today()).days

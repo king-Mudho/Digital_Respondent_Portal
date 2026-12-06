@@ -287,8 +287,9 @@ DOCUMENT_TARGET = env.int("DOCUMENT_TARGET", default=140)
 # The ABI expert content-validation panel (apps/experts; ABI validation protocol 4.1, PI 8 Nov 2026): 12 completed
 # expert questionnaires, by panel area. Once EXPERT_TARGET experts have completed, no new invitation is issued.
 # Invitations go out only once EXPERT_ETHICS_REFERENCE holds the approval reference: the questionnaire and protocol
-# both say they are distributed only after the required approval.
-EXPERT_TARGET = env.int("EXPERT_TARGET", default=12)
+# both say they are distributed only after the required approval. 14 since 6 Dec 2026 (PI): all 14 experts who
+# completed are kept in the panel. The per-area split (EXPERT_PANEL_TARGETS) still describes the original twelve.
+EXPERT_TARGET = env.int("EXPERT_TARGET", default=14)
 # Research assistants are paid per completion they administered or assisted (apps/ra, PI 8 Nov 2026). A respondent's
 # own completion is "assisted" by the RA whose call or message came last within this many days before it.
 RA_ASSIST_CREDIT_DAYS = env.int("RA_ASSIST_CREDIT_DAYS", default=14)
@@ -432,7 +433,10 @@ TWILIO_STATUS_RECHECK_AFTER_MINUTES = env.int("TWILIO_STATUS_RECHECK_AFTER_MINUT
 # holiday; the new semester starts in January, so this is the last extension). Change it in backend/.env.
 DATA_LOCK_DATE = date.fromisoformat(env.str("DATA_LOCK_DATE", default="2027-01-15"))
 # KII interviews that must pass QA before KII recruitment closes by itself (PI, 2 Dec 2026; apps/kii/closure.py).
-KII_TARGET = env.int("KII_TARGET", default=60)
+# Recruitment closed at 60 on 2 Dec 2026. 70 since 6 Dec 2026 (PI): the 3 interviews that arrived after closing passed
+# QA and count, so 63 main + 7 ZAS 2026 pilot = 70, the dashboard's convention of target = main + pilot (as for
+# DOCUMENT_TARGET). Raising it does not reopen recruitment: the closure is recorded once.
+KII_TARGET = env.int("KII_TARGET", default=70)
 # Weekly and daily fieldwork targets (PI, 4 Dec 2026): questionnaires completed (organisations passed QA) per week
 # for the team, and per research assistant per day. Config, not literals (AGENTS.md rule 7).
 QUAN_WEEKLY_TARGET = env.int("QUAN_WEEKLY_TARGET", default=50)

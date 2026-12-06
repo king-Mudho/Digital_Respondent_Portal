@@ -62,7 +62,7 @@ def test_experts_are_registered_with_coded_ids(pi):
     assert pi.post("/api/v1/experts/", {"full_name": "No area"}, format="json").status_code == 400
     body = pi.get("/api/v1/experts/").json()
     finance = next(p for p in body["panel"] if p["area"] == "FINANCE")
-    assert (finance["target"], finance["registered"], body["target"]) == (3, 1, 12)
+    assert (finance["target"], finance["registered"], body["target"]) == (3, 1, 14)
     assert AuditEvent.objects.filter(action="expert.registered").count() == 2
 
 

@@ -86,7 +86,7 @@ export default function ExecutiveDashboardPage() {
                 value={`${count.total} / ${target}`}
                 sublabel={
                   [count.split, label === "KII completed" && data.kii_closed
-                    ? `passed QA · closed${data.kii_after_target ? ` · +${data.kii_after_target} after the target` : ""}`
+                    ? `passed QA · closed${data.kii_after_target ? ` · incl. ${data.kii_after_target} after closing` : ""}`
                     : label === "KII completed" ? "passed QA"
                     : label === "QUAN completed"
                       ? `organisations passed QA${data.quan_extra_forms ? ` · +${data.quan_extra_forms} extra forms not counted` : ""}`
