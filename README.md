@@ -863,8 +863,9 @@ secret, so nothing sensitive needs pasting into chat or a ticket:
 
 Backups:
 
-- **Local:** `drp-backup.timer` runs `deploy/backup.sh` every 4 hours (database plus
-  private payloads).
+- **Local:** `drp-backup.timer` runs `deploy/backup.sh` every 4 hours: a database dump
+  every time, and an archive of the private files only when they changed since the last
+  one (see [Notable fixes](#notable-fixes), 6 Dec 2026).
 - **Offsite:** `drp-offsite-backup.service` copies each backup to Google Drive once it
   is configured.
 
@@ -918,6 +919,21 @@ works):
 | "Auto-fill" doesn't appear on a document's page | `ANTHROPIC_API_KEY` isn't set | `deploy/configure-ai-coding.sh` |
 
 ## Notable fixes
+
+### Disk full from duplicate file backups took the portal down (6 Dec 2026)
+
+On 6 Dec 2026 sign-in failed for everyone with "The server isn't responding": the server disk was 100% full, so every
+database write returned 500. `deploy/backup.sh` wrote a full archive of `private_data` (about 850 MB, almost all
+uploaded documents, which rarely change) on every 4-hourly run and every deploy, next to a 4 MB database dump, and kept
+each for 14 days: about 115 near-identical archives, 94 GB. It went unnoticed because the archives grew slowly with the
+documents and nothing watched free space; a run of deploys on 5–6 Dec tipped it over. With the PI's agreement the
+extra archives were deleted, keeping the newest for each day and every database dump (disk 100% → 29%).
+
+`backup.sh` now writes a file archive only when something in `private_data` changed since the newest one (so no change
+is ever left unarchived), never prunes the newest archive however old, and skips the archive and fails the run if
+writing it would leave less than `DRP_BACKUP_MIN_FREE_GB` (default 15) free; the database dump is taken regardless.
+File retention is `DRP_FILE_BACKUP_RETENTION_DAYS` (default: the database's 14 days). The offsite Google Drive copy
+(`deploy/configure-offsite-backup.sh`) had still never been set up, so this server held the only copies.
 
 ### Reports as a PDF (PI, 5 Dec 2026)
 
