@@ -119,6 +119,7 @@ ACTION_LABELS: dict[str, str] = {
     "ra_credit.recorded": "Completed submission credited to an RA (or to no RA)",
     "ra_credit.changed": "Credit for a completed submission recomputed from new evidence",
     "ra_credit.overridden": "Credit for a completed submission changed by the PI",
+    "ra_credit.reason_cleared": "Reason shown on changed credits removed by the PI",
     "expert.registered": "ABI panel expert registered",
     "expert.updated": "ABI panel expert's details or status changed",
     "expert.completed": "ABI panel expert's questionnaire received from KoboToolbox",
