@@ -108,6 +108,12 @@ class MyWorkView(APIView):
         credits.refresh()
         mine = _period(request, _credits_qs().filter(ra=request.user))
         summary = credits.summary(mine)
+        owed_now = float(ra_payments.owed_by_ra().get(request.user.id, 0))
+        if summary:
+            summary[0]["owed_usd"] = owed_now  # everything unpaid, whatever the period (5 Dec 2026)
+        elif owed_now:
+            summary = [{"ra_id": request.user.id, "quan_administered": 0, "quan_assisted": 0, "kii_administered": 0, "kii_assisted": 0,
+                        "quan_qa_passed": 0, "total": 0, "earned_usd": 0.0, "paid_usd": 0.0, "owed_usd": owed_now, "awaiting_qa": 0}]
         body = {"name": request.user.get_full_name() or request.user.username, "workload": _workload(request.user),
                 "totals": summary[0] if summary else None, "credits": [_credit_row(c) for c in mine],
                 "assist_days": credits.settings.RA_ASSIST_CREDIT_DAYS, "commission_usd": float(credits.rate())}
@@ -158,6 +164,13 @@ class TeamView(APIView):
                                                "kii_assisted": 0, "quan_qa_passed": 0, "total": 0,
                                                "earned_usd": 0.0, "paid_usd": 0.0, "owed_usd": 0.0,
                                                "awaiting_qa": 0})} for u in ras]
+        # Owed is everything unpaid, not only what was earned in the period on screen: otherwise a pay period that
+        # starts after old unpaid work shows a smaller "owed" than Record payment then pays (PI, 5 Dec 2026).
+        owed_all = ra_payments.owed_by_ra()
+        for ra_id, row in summary.items():
+            row["owed_usd"] = float(owed_all.get(ra_id, 0))
+        for m in team:
+            m["credits"]["owed_usd"] = float(owed_all.get(m["id"], 0))
         paused = _paused_ras(summary)
         not_others = {u.id for u in ras} | {p["id"] for p in paused}
         others = [r for ra_id, r in summary.items() if ra_id not in not_others]  # e.g. the PI administered one
@@ -176,7 +189,7 @@ class TeamView(APIView):
             "commission_usd": float(credits.rate()),
             "earned_usd": float(sum((c.amount_usd for c in period), credits.Decimal("0.00"))),
             "paid_usd": float(sum((c.amount_usd for c in period if c.payment_id), credits.Decimal("0.00"))),
-            "owed_usd": float(sum((c.amount_usd for c in period if not c.payment_id), credits.Decimal("0.00"))),
+            "owed_usd": float(sum(owed_all.values(), credits.Decimal("0.00"))),
             # Weekly and daily targets against what was done (PI, 4 Dec 2026), and the payments made.
             "progress": ra_payments.progress(),
             "payments": [_payment_row(p) for p in RAPayment.objects.select_related("ra")[:100]],
@@ -197,17 +210,35 @@ def _paused_ras(summary) -> list:
     for u in User.objects.filter(role__name__in=RA_ROLES, is_active=False).select_related("role").order_by("username"):
         ev = (AuditEvent.objects.filter(action="accounts.user_deactivated", object_type="User", object_id=str(u.pk))
               .order_by("-created_at").first())
+        # A later correction of the reason (correct_pause_reason) is shown instead; the pausing entry itself is never edited.
+        fix = (AuditEvent.objects.filter(action="accounts.pause_reason_corrected", object_type="User", object_id=str(u.pk),
+                                         created_at__gte=ev.created_at).order_by("-created_at").first() if ev else None)
         totals = summary.get(u.id, {})
         out.append({
             "id": u.id, "username": u.username, "name": u.get_full_name() or u.username, "role": u.role.name,
             "role_label": u.role.get_name_display(),
             "paused_at": ev.created_at.isoformat() if ev else None,
-            "paused_reason": (ev.metadata or {}).get("reason", "") if ev else "",
+            "paused_reason": (fix or ev).metadata.get("reason", "") if ev else "",
             "last_login": u.last_login.isoformat() if u.last_login else None,
             "workload": _workload(u), "open": _open_held(u),
             "total": totals.get("total", 0), "earned_usd": totals.get("earned_usd", 0.0),
         })
     return out
+
+
+def correct_pause_reason(ra, reason: str, *, user):
+    """The PI rewords why an account is paused (6 Dec 2026). Audited as its own entry, which the paused list shows from
+    then on; the original pausing entry, with its reason, stays in the audit log unchanged."""
+    from apps.audit.models import AuditEvent
+
+    reason = (reason or "").strip()[:500]
+    if ra.is_active or not reason:
+        raise ValueError("Only a paused account's reason can be corrected, and the new reason cannot be empty.")
+    ev = (AuditEvent.objects.filter(action="accounts.user_deactivated", object_type="User", object_id=str(ra.pk))
+          .order_by("-created_at").first())
+    log_action("accounts.pause_reason_corrected", ra, {"reason": reason, "replaces_event": ev.pk if ev else None,
+                                                       "previous_reason": (ev.metadata or {}).get("reason", "") if ev else "",
+                                                       "username": ra.username, "user_id": user.id}, user=user)
 
 
 def _open_held(user) -> dict:

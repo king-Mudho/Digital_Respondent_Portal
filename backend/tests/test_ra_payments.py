@@ -114,3 +114,18 @@ def test_progress_counts_organisations_per_week_and_ra_days_against_the_settings
     assert [(r["username"], r["days"][-1], r["weeks"][-1]) for r in p["ras"]] == [("rudo", 1, 1)]
     mine = _client(team["tino"]).get("/api/v1/ra/my-work/").json()["progress"]
     assert mine["ras"] == []  # an RA sees only their own row
+
+
+def test_owed_is_everything_unpaid_whatever_the_period_on_screen(team, work):
+    """5 Dec 2026: with a pay period that started after older unpaid work, the row showed a smaller "owed" than Record
+    payment then paid. Owed now counts every unpaid credit; earned stays within the period."""
+    _form(work["main"], ra=team["rudo"], days_ago=10, uuid="old")
+    credit.refresh()
+    today = timezone.localdate().isoformat()
+    body = _client(team["pi"]).get(f"/api/v1/ra/team/?since={today}").json()
+    row = next(m for m in body["team"] if m["username"] == "rudo")["credits"]
+    assert (row["earned_usd"], row["owed_usd"], body["owed_usd"]) == (0.0, 2.5, 2.5)
+    preview = _client(team["pi"]).post("/api/v1/ra/payments/", {"ra_id": team["rudo"].id, "preview": True}, format="json").json()
+    assert preview["amount_usd"] == row["owed_usd"]
+    mine = _client(team["rudo"]).get(f"/api/v1/ra/my-work/?since={today}").json()["totals"]
+    assert mine["owed_usd"] == 2.5

@@ -83,3 +83,28 @@ def test_my_work_shows_the_pi_the_paused_ras_and_never_an_ra(team, work):
     assert tino.id in [p["id"] for p in pi_body["paused"]]
     ra_body = _client(team["rudo"]).get("/api/v1/ra/my-work/").json()
     assert "paused" not in ra_body
+
+
+def test_the_pi_corrects_a_pause_reason_without_editing_the_original_entry(team, work):
+    """6 Dec 2026: the PI reworded why an account was paused. The screen shows the correction; the pausing entry and
+    its date are left exactly as they were."""
+    import pytest
+
+    from apps.ra.views import correct_pause_reason
+
+    tino = team["tino"]
+    work["other_main"].assigned_ra = None
+    work["other_main"].save(update_fields=["assigned_ra"])
+    _status(_client(team["pi"]), tino, False, "Second account")
+    original = AuditEvent.objects.get(action="accounts.user_deactivated", object_id=str(tino.pk))
+    tino.refresh_from_db()
+    correct_pause_reason(tino, "Not contacting organisations", user=team["pi"])
+    paused = {p["id"]: p for p in _client(team["pi"]).get("/api/v1/ra/team/").json()["paused"]}[tino.id]
+    assert paused["paused_reason"] == "Not contacting organisations"
+    assert paused["paused_at"] == original.created_at.isoformat()
+    original.refresh_from_db()
+    assert original.metadata["reason"] == "Second account"
+    fix = AuditEvent.objects.get(action="accounts.pause_reason_corrected", object_id=str(tino.pk))
+    assert fix.metadata["previous_reason"] == "Second account" and fix.user == team["pi"]
+    with pytest.raises(ValueError):
+        correct_pause_reason(team["rudo"], "x", user=team["pi"])  # an active account has no pause reason to correct

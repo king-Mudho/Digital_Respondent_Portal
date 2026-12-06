@@ -33,6 +33,14 @@ def owed(ra=None):
     return qs.filter(ra=ra) if ra is not None else qs
 
 
+def owed_by_ra() -> dict:
+    """{ra_id: Decimal} -- everything each RA is owed, whatever period the screen shows. What is owed does not stop
+    being owed because it was earned before the period in view; Record payment pays all of it (PI, 5 Dec 2026)."""
+    from django.db.models import Sum
+
+    return {row["ra"]: row["s"] for row in owed().values("ra").annotate(s=Sum("amount_usd"))}
+
+
 @transaction.atomic
 def record_payment(*, ra, credits, paid_on: date, user, paid_to_number: str = "", method: str = "EcoCash",
                    note: str = "") -> RAPayment:

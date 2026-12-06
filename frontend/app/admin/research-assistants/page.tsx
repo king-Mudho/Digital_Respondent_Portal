@@ -107,7 +107,8 @@ function TeamView() {
         </p>
       )}
       <p className="text-sm">Commission earned by everyone in this period: <b className="tabular-nums">{usd(data.earned_usd)}</b><span className="text-xs text-text-muted"> (each completion once it passes QA)</span>
-        {" "}· <span className="text-success">paid <b className="tabular-nums">{usd(data.paid_usd)}</b></span> · <span className="text-warning">owed <b className="tabular-nums">{usd(data.owed_usd)}</b></span></p>
+        {" "}· <span className="text-success">paid <b className="tabular-nums">{usd(data.paid_usd)}</b></span> · <span className="text-warning">owed <b className="tabular-nums">{usd(data.owed_usd)}</b></span>
+        <span className="block text-xs text-text-muted">Earned and paid cover the period above. Owed is everything not yet paid, from any period, and is what Record payment pays.</span></p>
 
       <div className="space-y-2">
         <h3 className="font-medium">Weekly targets and what was achieved</h3>

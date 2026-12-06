@@ -942,6 +942,11 @@ noticing.
 - **Paid credits are frozen:** the automatic refresh skips them, and an override refuses them.
 - **Paid and owed:** each credit shows "paid DD Mon" or "owed". Totals and the pay sheet split paid from owed. The PI
   records a payment on Research assistants (preview first, then confirm). `POST /api/v1/ra/payments/` is PI only.
+- **Owed is everything unpaid** (5 Dec 2026), whatever pay period is on screen; earned and paid cover the period.
+  Before this, a period that started after older unpaid work showed a smaller "owed" on the RA's row than Record
+  payment then paid. It came to light when the PI asked for a merged RA's older credits to be paid "this week".
+- **Pause reasons:** the PI can correct why an account is paused. The correction is a separate audit entry
+  (`accounts.pause_reason_corrected`) that the paused list shows. The pausing entry and its date are never edited.
 - **Targets:** a weekly team table counts organisations whose first questionnaire passed QA, against
   `QUAN_WEEKLY_TARGET` (default 50). A per-RA table counts their passed questionnaires per day against `RA_DAILY_TARGET`
   (default 10). Each RA sees their own row on My work.

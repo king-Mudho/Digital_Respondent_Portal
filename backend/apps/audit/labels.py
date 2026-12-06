@@ -15,6 +15,7 @@ ACTION_LABELS: dict[str, str] = {
     "costs.cost_corrected": "Study cost entry corrected",
     "reports.pdf_downloaded": "Fieldwork report downloaded as PDF",
     "accounts.user_deactivated": "Research assistant's account paused (deactivated) by the PI",
+    "accounts.pause_reason_corrected": "Reason for a paused account corrected by the PI",
     "accounts.user_reactivated": "Research assistant's account reactivated by the PI",
     "accounts.staff_accounts_created": "Staff accounts created",
     "clearance.active_changed": "Clearance document switched active or inactive",
