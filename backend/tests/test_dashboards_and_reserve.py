@@ -139,9 +139,9 @@ def test_activated_reserve_can_now_be_invited(auth_client, locked_reserve_case):
 
 def test_the_document_target_is_a_setting_not_a_literal(auth_client, settings):
     """PI, 25 Oct 2026: 108 coded documents replaced the planned 50-75 range; 8 Nov 2026: 121, adding the 13 coded in
-    the ZAS 2026 pilot; 26 Nov 2026: 136 (123 main + 13 pilot). A methodology number lives in config (AGENTS.md rule 7), so the dashboards read DOCUMENT_TARGET
+    the ZAS 2026 pilot; 26 Nov 2026: 136 (123 main + 13 pilot); 6 Dec 2026: 140 (127 main + 13 pilot). A methodology number lives in config (AGENTS.md rule 7), so the dashboards read DOCUMENT_TARGET
     and changing it needs no code change."""
-    assert auth_client.get("/api/v1/dashboards/executive/").json()["documents_target"] == 136
+    assert auth_client.get("/api/v1/dashboards/executive/").json()["documents_target"] == 140
     settings.DOCUMENT_TARGET = 120
     for url in ("/api/v1/dashboards/executive/", "/api/v1/dashboards/kii-documents/"):
         assert auth_client.get(url).json()["documents_target"] == 120, url

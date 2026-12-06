@@ -592,7 +592,7 @@ letters) so a respondent can check the study is real before answering anything.
     `PilotRecord`, never into `SampleCase`, `QUANSubmission`, `KIIRecord` or `DocumentRecord`. The Main-400 sample and
     its exports are untouched.
   - **Dashboards:** every dashboard and Reports figure adds the pilot beside the main figure, shown as "main + pilot".
-    `DOCUMENT_TARGET` is 136: 123 main and 13 pilot documents (121 until 26 Nov 2026, when 15 more main-study documents were coded).
+    `DOCUMENT_TARGET` is 140: 127 main and 13 pilot documents (121 until 26 Nov 2026, when 15 more main-study documents were coded; 136 until 6 Dec 2026, when 4 more were).
   - **Who sees and decides:** the screen shows each record's summary, which identifies nobody, and never the answers.
     The PI, Field Coordinator, Analyst and Supervisor read it; only the PI fetches again or decides which records count
     (a reason is required to leave one out; audited).

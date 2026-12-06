@@ -280,8 +280,10 @@ DOCUMENT_MAX_UPLOAD_MB = env.int("DOCUMENT_MAX_UPLOAD_MB", default=60)
 # Documentary-evidence target: coded, QA-included documents. 108 (PI, 25 Oct 2026) -- every register entry with a
 # file was coded and submitted; it replaced the planned 50-75 range. 121 since 8 Nov 2026: the 108 main-study
 # documents plus the 13 coded in the ZAS 2026 pilot. 136 since 26 Nov 2026: 15 more main-study documents were coded
-# and included (DOC-0144..0158), so 123 main + 13 pilot. A methodology number, so config, not a literal.
-DOCUMENT_TARGET = env.int("DOCUMENT_TARGET", default=136)
+# and included (DOC-0144..0158), so 123 main + 13 pilot. 140 since 6 Dec 2026: 4 more main-study documents (DOC-0159..0162,
+# land tenure and the World Bank agriculture expenditure review), so 127 main + 13 pilot. A methodology number, so config,
+# not a literal.
+DOCUMENT_TARGET = env.int("DOCUMENT_TARGET", default=140)
 # The ABI expert content-validation panel (apps/experts; ABI validation protocol 4.1, PI 8 Nov 2026): 12 completed
 # expert questionnaires, by panel area. Once EXPERT_TARGET experts have completed, no new invitation is issued.
 # Invitations go out only once EXPERT_ETHICS_REFERENCE holds the approval reference: the questionnaire and protocol
