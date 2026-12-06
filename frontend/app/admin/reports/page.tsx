@@ -410,7 +410,7 @@ export default function ReportsPage() {
           </div>
 
           <IfScreen path="/admin/research-assistants">
-            <RACompletions since={data.range.since} />
+            <RACompletions since={data.range.since} rangeLabel={rangeLabel} />
           </IfScreen>
 
           <div className="grid gap-4 lg:grid-cols-2">
@@ -453,14 +453,22 @@ export default function ReportsPage() {
  * Completed submissions by research assistant, for the report's date range (backend apps/ra, 2026-11-08): each RA's
  * administered and assisted completions, and the latest completions with the RA who earned them.
  */
-function RACompletions({ since }: { since: string | null }) {
+function RACompletions({ since, rangeLabel }: { since: string | null; rangeLabel: string }) {
   const query = periodQuery(since ? since.slice(0, 10) : "", "");
   const { data } = useQuery({ queryKey: ["reports-ra", query], queryFn: () => adminFetch<Team>(`/ra/team/?${query}`) });
   if (!data) return null;
   return (
     <Card className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-medium">Completed submissions by research assistant</h3>
+        <div>
+          <h3 className="font-medium">Completed submissions by research assistant</h3>
+          {/* The counts follow the date range above, not all time (PI, 6 Dec 2026: 9 here, 19 on Research assistants). */}
+          <p className="text-xs text-text-muted">
+            {since
+              ? `Completions in ${rangeLabel} (since ${shortDate(since.slice(0, 10))}). Choose All time above for every completion.`
+              : "Every completion, all time."}
+          </p>
+        </div>
         <a href="/admin/research-assistants" className="text-sm text-header underline">Research assistants →</a>
       </div>
       <div className="overflow-x-auto">
