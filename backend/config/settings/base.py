@@ -436,7 +436,9 @@ DATA_LOCK_DATE = date.fromisoformat(env.str("DATA_LOCK_DATE", default="2027-01-1
 # Recruitment closed at 60 on 2 Dec 2026. 70 since 6 Dec 2026 (PI): the 3 interviews that arrived after closing passed
 # QA and count, so 63 main + 7 ZAS 2026 pilot = 70, the dashboard's convention of target = main + pilot (as for
 # DOCUMENT_TARGET). Raising it does not reopen recruitment: the closure is recorded once.
-KII_TARGET = env.int("KII_TARGET", default=70)
+# 60 again since 7 Dec 2026 (PI): 15 template-like interviews were excluded (QA Rejected), leaving 48 main + 7 pilot.
+# Changing it never reopens or re-closes recruitment.
+KII_TARGET = env.int("KII_TARGET", default=60)
 # Weekly and daily fieldwork targets (PI, 4 Dec 2026): questionnaires completed (organisations passed QA) per week
 # for the team, and per research assistant per day. Config, not literals (AGENTS.md rule 7).
 QUAN_WEEKLY_TARGET = env.int("QUAN_WEEKLY_TARGET", default=50)
