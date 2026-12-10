@@ -15,6 +15,10 @@ export interface CreditRow {
   ra_name: string;
   evidence: string;
   qa_status: string;
+  /** Rejected in QA: excluded from the study, earns nothing (7 Dec 2026). */
+  excluded: boolean;
+  /** The reason recorded for a rejection or a query; "" otherwise. */
+  qa_note: string;
   overridden: boolean;
   override_reason: string;
   overridden_by: string;
@@ -61,6 +65,8 @@ export interface CreditTotals {
   owed_usd: number;
   /** Credited questionnaires still pending or queried in QA: they earn once they pass. */
   awaiting_qa: number;
+  /** Completions rejected in QA: excluded from the study, no commission (7 Dec 2026). */
+  excluded: number;
 }
 
 export interface Workload {

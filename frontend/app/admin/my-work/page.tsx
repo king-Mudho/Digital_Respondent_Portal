@@ -82,6 +82,13 @@ function MyWorkView() {
             {usd((t?.awaiting_qa ?? 0) * data.commission_usd)} once {t?.awaiting_qa === 1 ? "it passes" : "they pass"}.
           </p>
         )}
+        {(t?.excluded ?? 0) > 0 && (
+          <p className="text-xs font-medium text-danger">
+            {t?.excluded} of your submission{t?.excluded === 1 ? " was" : "s were"} rejected in quality control and excluded from
+            the study, so {t?.excluded === 1 ? "it earns" : "they earn"} no commission. The reason is shown against each one
+            below, marked &ldquo;Excluded&rdquo;. Commission already paid is not taken back.
+          </p>
+        )}
       </Card>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

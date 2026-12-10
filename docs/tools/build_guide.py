@@ -31,7 +31,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ABF-FST_Digital_
 # copy can be told apart from an earlier one. Deliberately not today's date
 # at build time: rebuilding an unchanged guide should not look like a new
 # revision.
-REVISION = "Revision 15 &mdash; 26 November 2026"
+REVISION = "Revision 16 &mdash; 7 December 2026"
 REVISION_NOTE = (
     "The documentary-evidence target is now 108 coded documents (PI, 25 October 2026), replacing the planned "
     "50&ndash;75 range: every register entry with a file was coded and submitted. Supersedes Revision 3 of "
@@ -63,7 +63,12 @@ REVISION_NOTE = (
     "assistant found an organisation or informant and its contact; a completion is then credited to them, and the "
     "record is never moved to anyone else. "
     "Revision 15 (26 November 2026): 15 more documents were coded and included, so the documentary target is "
-    "123 main-study documents, and the dashboards count 136 (123 main + 13 pilot)."
+    "123 main-study documents, and the dashboards count 136 (123 main + 13 pilot). "
+    "Revision 16 (7 December 2026): the PI closed questionnaire collection on 6 December; people who already have a "
+    "link may still finish, but no new respondents are introduced, invited or assigned, and a questionnaire that "
+    "arrives after the closure earns no commission. On My work, a questionnaire or KII rejected in quality control is "
+    "marked Excluded (QA rejected) with the PI's reason, and the earnings panel says how many were excluded; they earn "
+    "nothing, and commission already paid is not taken back."
 )
 
 # ---------------------------------------------------------------- palette --

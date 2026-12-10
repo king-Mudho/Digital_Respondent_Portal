@@ -187,7 +187,7 @@ def summary(credits) -> list[dict]:
                                         "role": getattr(c.ra.role, "name", ""), "quan_administered": 0, "quan_assisted": 0,
                                         "kii_administered": 0, "kii_assisted": 0, "quan_qa_passed": 0, "total": 0,
                                         "earned_usd": Decimal("0.00"), "paid_usd": Decimal("0.00"), "owed_usd": Decimal("0.00"),
-                                        "awaiting_qa": 0})
+                                        "awaiting_qa": 0, "excluded": 0})
         key = f"{c.study.lower()}_{'administered' if c.kind == CreditKind.ADMINISTERED else 'assisted'}"
         row[key] += 1
         row["total"] += 1
@@ -199,6 +199,9 @@ def summary(credits) -> list[dict]:
             row["awaiting_qa"] += 1  # earns once it passes
         elif c.study == Study.KII and c.kii_record and c.kii_record.qa_status in ("PENDING", "QUERY"):
             row["awaiting_qa"] += 1
+        checked = c.quan_submission if c.study == Study.QUAN else c.kii_record
+        if checked is not None and checked.qa_status == "REJECTED":
+            row["excluded"] += 1  # rejected in QA: excluded from the study, earns nothing (PI, 7 Dec 2026)
     for row in rows.values():
         for key in ("earned_usd", "paid_usd", "owed_usd"):
             row[key] = float(row[key])

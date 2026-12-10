@@ -32,11 +32,16 @@ export function CreditList({
         </thead>
         <tbody>
           {credits.map((c) => (
-            <tr key={c.id} className="border-b border-border align-top last:border-0">
+            <tr key={c.id} className={`border-b border-border align-top last:border-0 ${c.excluded ? "bg-danger/5" : ""}`}>
               <td className="whitespace-nowrap px-3 py-2 tabular-nums">{new Date(c.submitted_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</td>
               <td className="px-3 py-2 text-xs">
                 {c.study === "QUAN" ? "Questionnaire" : "KII"}
-                {c.qa_status && <span className="block text-text-muted">QA: {c.qa_status}</span>}
+                {c.qa_status && (
+                  <span className={`block ${c.excluded ? "font-semibold text-danger" : "text-text-muted"}`}>
+                    {c.excluded ? "Excluded (QA rejected)" : `QA: ${c.qa_status}`}
+                  </span>
+                )}
+                {c.qa_note && <span className="mt-1 block max-w-xs text-text">Reason: {c.qa_note}</span>}
               </td>
               <td className="px-3 py-2">
                 <span className="font-mono text-xs">{c.ref}</span>

@@ -62,17 +62,38 @@ def _credit_row(c: SubmissionCredit) -> dict:
         from apps.contacts.kii_finder import organisation_name
 
         ref, org, qa = c.kii_record.kii_id, organisation_name(c.kii_record), c.kii_record.get_qa_status_display()
+    excluded, note = _qa_outcome(c)
     return {
         "id": c.id, "study": c.study, "study_label": c.get_study_display(), "ref": ref, "organisation": org,
         "submitted_at": c.submitted_at, "kind": c.kind, "kind_label": c.get_kind_display(),
         "ra": c.ra.username if c.ra_id else "", "ra_name": (c.ra.get_full_name() or c.ra.username) if c.ra_id else "",
-        "evidence": c.evidence, "qa_status": qa, "overridden": c.overridden_at is not None, "override_reason": c.override_reason,
+        "evidence": c.evidence, "qa_status": qa, "excluded": excluded, "qa_note": note, "overridden": c.overridden_at is not None, "override_reason": c.override_reason,
         "overridden_by": c.overridden_by.username if c.overridden_by_id else "",
         "amount_usd": float(c.amount_usd),
         # Paid (settled in a payment, with its date) or owed (an amount, no payment yet) -- PI, 4 Dec 2026.
         "paid_on": c.payment.paid_on.isoformat() if c.payment_id else None,
         "owed": c.payment_id is None and c.amount_usd > 0,
     }
+
+
+def _qa_outcome(c: SubmissionCredit) -> tuple[bool, str]:
+    """Whether QA rejected this completion (excluded from the study, earning nothing), and the reason the PI recorded for
+    a rejection or a query -- so the RA sees on My work why a form stopped counting, not only that it did (PI, 7 Dec
+    2026). The reason is about the RA's own submission; it is shown only on rows already scoped to who may see them."""
+    from apps.qa.models import QADecision, QAEvent
+
+    if c.study == Study.QUAN:
+        sub = c.quan_submission
+        if sub is None or sub.qa_status not in ("REJECTED", "QUERY"):
+            return False, ""
+        decision = QADecision.REJECT if sub.qa_status == "REJECTED" else QADecision.QUERY
+        event = (QAEvent.objects.filter(submission=sub, reviewer__isnull=False, decision=decision)
+                 .order_by("-created_at").first())
+        return sub.qa_status == "REJECTED", event.note if event else ""
+    record = c.kii_record
+    if record is None or record.qa_status not in ("REJECTED", "QUERY"):
+        return False, ""
+    return record.qa_status == "REJECTED", record.qa_note
 
 
 def _credits_qs():
@@ -113,7 +134,8 @@ class MyWorkView(APIView):
             summary[0]["owed_usd"] = owed_now  # everything unpaid, whatever the period (5 Dec 2026)
         elif owed_now:
             summary = [{"ra_id": request.user.id, "quan_administered": 0, "quan_assisted": 0, "kii_administered": 0, "kii_assisted": 0,
-                        "quan_qa_passed": 0, "total": 0, "earned_usd": 0.0, "paid_usd": 0.0, "owed_usd": owed_now, "awaiting_qa": 0}]
+                        "quan_qa_passed": 0, "total": 0, "earned_usd": 0.0, "paid_usd": 0.0, "owed_usd": owed_now, "awaiting_qa": 0,
+                        "excluded": 0}]
         body = {"name": request.user.get_full_name() or request.user.username, "workload": _workload(request.user),
                 "totals": summary[0] if summary else None, "credits": [_credit_row(c) for c in mine],
                 "assist_days": credits.settings.RA_ASSIST_CREDIT_DAYS, "commission_usd": float(credits.rate())}

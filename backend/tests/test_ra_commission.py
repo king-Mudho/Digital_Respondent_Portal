@@ -156,3 +156,37 @@ def test_my_work_shows_my_earnings_and_the_team_screen_everyones(team, work):
     assert "Commission (US$)" in csv_text.splitlines()[0] and csv_text.count(",2.50") == 2
     # Another RA's money is never on an RA's own page.
     assert _client(team["rudo"]).get("/api/v1/ra/team/").status_code == 403
+
+
+def test_my_work_tells_the_ra_which_forms_were_excluded_and_why(team, work, organisation, stratum):
+    """PI, 7 Dec 2026: an RA sees on My work that QA rejected a form -- excluded, earning nothing -- and the reason, for
+    a questionnaire and a KII; a form still passed carries no reason, and another RA's exclusions never show."""
+    from apps.kii.models import KIIQAStatus
+    from apps.kii.services import record_kii_qa
+    from apps.qa.models import QADecision
+    from apps.qa.services import record_human_decision
+    from apps.sampling.models import SampleType
+    from apps.sampling.services import create_sample_case
+
+    third = create_sample_case(organisation=organisation, stratum=stratum, sample_type=SampleType.MAIN, year=2026)
+    _submission(work["main"], ra=team["rudo"], uuid="kept")
+    dropped = _submission(third, ra=team["rudo"], uuid="dropped")
+    theirs = _submission(work["other_main"], ra=team["tino"], uuid="theirs")
+    record = work["kii"]
+    record.interviewer, record.status = team["rudo"], KIIStatus.COMPLETED
+    record.save(update_fields=["interviewer", "status"])
+    credit.refresh()
+    record_human_decision(submission=dropped, reviewer=team["pi"], decision=QADecision.REJECT, note="Answers follow one pattern")
+    record_human_decision(submission=theirs, reviewer=team["pi"], decision=QADecision.REJECT, note="Tino's reason")
+    record_kii_qa(record, KIIQAStatus.REJECTED, note="No recording", user=team["pi"])
+
+    mine = _client(team["rudo"]).get("/api/v1/ra/my-work/").json()
+    rows = {r["ref"] if r["study"] == "KII" else r["id"]: r for r in mine["credits"]}
+    by_uuid = {c.quan_submission.kobo_submission_uuid: c.id for c in SubmissionCredit.objects.exclude(quan_submission=None)}
+    assert (rows[by_uuid["dropped"]]["excluded"], rows[by_uuid["dropped"]]["qa_note"]) == (True, "Answers follow one pattern")
+    assert rows[by_uuid["dropped"]]["amount_usd"] == 0
+    assert (rows[by_uuid["kept"]]["excluded"], rows[by_uuid["kept"]]["qa_note"]) == (False, "")
+    assert (rows[record.kii_id]["excluded"], rows[record.kii_id]["qa_note"]) == (True, "No recording")
+    assert mine["totals"]["excluded"] == 2
+    assert mine["totals"]["earned_usd"] == 2.5  # only the form still passed
+    assert "Tino's reason" not in str(mine)
